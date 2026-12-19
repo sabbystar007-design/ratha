@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RATHA — Path of Equanimity</title>
+  <meta name="theme-color" content="#05040a" />
+  <style>
+    :root {
+      --bg: #05040a;
+      --panel: rgba(11, 13, 24, 0.88);
+      --panel-hi: rgba(20, 24, 42, 0.94);
+      --border: rgba(245, 193, 92, 0.3);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --accent: #f5b942;
+      --accent-dark: #b4740e;
+      --accent-2: #2dd4bf;
+      --on-accent: #090c12;
+      --emerald: #34d399;
+      --crimson: #fb7185;
+      --text: #f8fafc;
+      --text-body: #dce4f0;
+      --muted: #94a3b8;
+      --overlay-bg: rgba(3, 5, 12, 0.6);
+      --chip-bg: rgba(128, 128, 128, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.06) 0%, var(--bg) 72%);
+    }
+
+    .game-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    @media (min-width: 600px) {
+      .game-frame {
+        max-width: 540px;
+        height: min(100dvh, 960px);
+        border-radius: 26px;
+        border: 1px solid var(--border);
+        box-shadow: 0 32px 96px rgba(0, 0, 0, 0.88), 0 0 48px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .hud.visible { opacity: 1; }
+
+    .hud-left { display: flex; flex-direction: column; gap: 3px; min-width: 102px; }
+    .score-num {
+      font-size: 1.62rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+    .hud-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .mult-pill { color: var(--on-accent); background: var(--accent); padding: 1px 6px; border-radius: 999px; font-size: 0.63rem; font-weight: 900; transition: transform 0.15s ease, background 0.2s ease; }
+    .mult-pill.boosted { background: #e879f9; color: #0b0612; transform: scale(1.1); box-shadow: 0 0 10px rgba(232, 121, 249, 0.7); }
+    .orb-count { color: var(--accent); }
+
+    .hud-center { flex: 1; max-width: 185px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-top: 3px; }
+    .sattva-label { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); }
+    .sattva-track {
+      width: 100%; height: 7px; border-radius: 99px;
+      background: rgba(128, 128, 128, 0.24); border: 1px solid var(--border-soft); overflow: hidden;
+    }
+    .sattva-fill { height: 100%; width: 55%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 0.18s ease; }
+
+    .hud-right { display: flex; gap: 6px; pointer-events: auto; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 12px;
+      border: 1px solid var(--border-soft); background: var(--panel);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: var(--text); font-size: 0.88rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Subway Surfers–Style Active Power-Up Countdown Rail */
+    .pw-bars {
+      position: absolute;
+      left: 12px;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .pw-bars.visible { opacity: 1; }
+    .pw-bar {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(8, 12, 22, 0.82);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 4px 8px 4px 5px;
+      min-width: 112px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .pw-bar-ico {
+      width: 22px; height: 22px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 900; color: #05070e; flex-shrink: 0;
+    }
+    .pw-bar-meta { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .pw-bar-name { font-size: 0.56rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #f8fafc; line-height: 1; display: flex; justify-content: space-between; }
+    .pw-bar-track { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
+    .pw-bar-fill { height: 100%; border-radius: 99px; transition: width 0.08s linear; }
+
+    /* Big Temple Run Turn Warning Banner */
+    .turn-banner {
+      position: absolute;
+      top: calc(114px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: rgba(8, 12, 22, 0.88);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 0 26px rgba(245, 185, 66, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 13;
+      white-space: nowrap;
+    }
+    .turn-banner.show { opacity: 1; transform: translateX(-50%) scale(1); animation: turnPulse 0.45s ease-in-out infinite alternate; }
+    @keyframes turnPulse {
+      from { box-shadow: 0 0 14px rgba(245, 185, 66, 0.35); }
+      to { box-shadow: 0 0 32px rgba(245, 185, 66, 0.8); }
+    }
+
+    /* Mantra Toast & Achievement Toast */
+    .mantra-toast {
+      position: absolute;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      max-width: 82%;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--panel-hi);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.71rem; font-weight: 700; text-align: center;
+      pointer-events: none; opacity: 0;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      z-index: 14;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mantra-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .mantra-toast.warn { border-color: rgba(251, 113, 133, 0.78); color: #fb7185; }
+    .mantra-toast.good { border-color: rgba(52, 211, 153, 0.78); color: #34d399; }
+
+    .ach-toast {
+      position: absolute;
+      bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      min-width: 220px; max-width: 90%;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 22, 38, 0.96), rgba(34, 24, 10, 0.96));
+      border: 1.5px solid #fbbf24;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(251, 191, 36, 0.35);
+      display: flex; align-items: center; gap: 10px;
+      pointer-events: none; opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 45;
+    }
+    .ach-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .ach-toast-ico {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: #fbbf24; color: #0b0d14;
+      font-size: 0.98rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ach-toast-copy { text-align: left; min-width: 0; }
+    .ach-toast-kicker { font-size: 0.56rem; font-weight: 900; letter-spacing: 0.14em; color: #fde047; text-transform: uppercase; }
+    .ach-toast-name { font-size: 0.79rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .subtle-sign {
+      position: absolute;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%);
+      font-size: 0.56rem; font-weight: 800; letter-spacing: 0.24em;
+      color: var(--muted); opacity: 0.45;
+      pointer-events: none; z-index: 5;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 15px; z-index: 30;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+      overflow-y: auto;
+    }
+    .overlay.show { display: flex; }
+
+    .card {
+      width: 100%; max-width: 424px;
+      background: var(--panel);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      border-radius: 24px;
+      padding: 19px 17px;
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .brand-kicker { font-size: 0.59rem; font-weight: 800; letter-spacing: 0.22em; color: var(--accent-2); text-transform: uppercase; margin-bottom: 4px; }
+    .title-lg { font-size: 2.3rem; font-weight: 900; letter-spacing: 0.16em; color: var(--accent); line-height: 1.08; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.28); }
+    .subtitle { font-size: 0.77rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.04em; }
+
+    .theme-pill-indicator {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+      background: var(--chip-bg); border: 1px solid var(--border-soft);
+      font-size: 0.65rem; font-weight: 700; color: var(--text-body);
+    }
+    .theme-dot-mini { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 13px 0 11px; }
+    .stat-strip.three { grid-template-columns: repeat(3, 1fr); }
+    .stat-box { background: rgba(128, 128, 128, 0.09); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px 4px; }
+    .stat-val { font-size: 0.98rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.54rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+    .unlock-bar-box {
+      background: rgba(128, 128, 128, 0.09); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 9px 12px; margin-bottom: 11px; text-align: left;
+    }
+    .unlock-bar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.65rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .unlock-bar-head span:last-child { color: var(--accent-2); flex-shrink: 0; }
+    .prog-track { width: 100%; height: 6px; border-radius: 99px; background: rgba(128, 128, 128, 0.24); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 0.3s ease; }
+    .unlock-bar-sub { font-size: 0.62rem; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+
+    .controls-guide {
+      background: rgba(128, 128, 128, 0.07); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 9px 11px; margin-bottom: 13px; text-align: left;
+      font-size: 0.69rem; color: var(--text-body); line-height: 1.54;
+    }
+    .controls-guide strong { color: var(--accent); }
+
+    .btn-primary {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 14px;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: var(--on-accent); font-size: 0.92rem; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.32), 0 10px 22px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: translateY(2px); }
+
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: nowrap; }
+    .btn-secondary {
+      flex: 1; padding: 9px 6px; border-radius: 11px;
+      border: 1px solid var(--border-soft); background: var(--chip-bg);
+      color: var(--text); font-size: 0.69rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary.accent { border-color: var(--border); color: var(--accent-2); }
+    .btn-secondary.gold { border-color: rgba(251, 191, 36, 0.45); color: #fbbf24; }
+    .btn-secondary:active { transform: scale(0.96); }
+
+    .link-subtle {
+      display: inline-block; margin-top: 10px;
+      background: none; border: none; color: var(--muted);
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
+      cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .link-subtle:hover { color: var(--accent); }
+
+    /* Practical Teaching Box */
+    .teaching-box {
+      text-align: left;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin: 11px 0 13px;
+      user-select: text; -webkit-user-select: text;
+    }
+    .teach-tag { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 3px; }
+    .teach-theme { font-size: 0.92rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .teach-line { font-size: 0.73rem; line-height: 1.46; color: var(--text-body); margin-bottom: 6px; }
+    .teach-src { display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .teach-sec {
+      margin-top: 7px; padding: 8px 10px; border-radius: 11px;
+      background: rgba(128, 128, 128, 0.11); border-left: 2.5px solid var(--accent-2);
+      font-size: 0.7rem; color: var(--text-body); line-height: 1.46;
+    }
+    .teach-sec-title { font-size: 0.57rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 3px; }
+    .teach-steps { padding-left: 16px; margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
+    .teach-steps li { font-size: 0.69rem; line-height: 1.42; color: var(--text-body); }
+    .teach-q { margin-top: 6px; font-size: 0.69rem; font-style: italic; color: var(--accent); line-height: 1.4; }
+
+    .new-best-badge {
+      display: none; margin: 5px auto 0; padding: 3px 10px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid #34d399; color: #34d399;
+      font-size: 0.63rem; font-weight: 800; letter-spacing: 0.1em; width: fit-content;
+    }
+    .new-best-badge.show { display: block; }
+
+    .unlocked-banner {
+      display: none; margin: 7px auto 0; padding: 6px 11px; border-radius: 12px;
+      background: rgba(45, 212, 191, 0.15); border: 1px solid var(--accent-2); color: var(--accent-2);
+      font-size: 0.69rem; font-weight: 800; line-height: 1.35;
+    }
+    .unlocked-banner.show { display: block; }
+    .ach-unlock-strip {
+      display: none; margin: 6px auto 0; padding: 6px 11px; border-radius: 12px;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid #fbbf24; color: #fbbf24;
+      font-size: 0.68rem; font-weight: 800; line-height: 1.35;
+    }
+    .ach-unlock-strip.show { display: block; }
+
+    /* Filters (Vault & Achievements) */
+    .filter-row { display: flex; gap: 5px; margin: 8px 0; flex-wrap: wrap; }
+    .filter-chip {
+      flex: 1; min-width: 68px; padding: 6px 6px; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: var(--chip-bg);
+      color: var(--muted); font-size: 0.64rem; font-weight: 800; cursor: pointer;
+    }
+    .filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(128, 128, 128, 0.22); }
+
+    /* Wisdom Vault List */
+    .vault-list {
+      display: flex; flex-direction: column; gap: 9px; text-align: left;
+      margin: 6px 0 12px; max-height: 50dvh; overflow-y: auto; padding-right: 3px;
+      user-select: text; -webkit-user-select: text;
+    }
+    .vault-item {
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border-soft); border-left: 3px solid var(--accent);
+      border-radius: 14px; padding: 11px 12px;
+    }
+    .vault-item.locked { opacity: 0.68; border-left-color: rgba(148, 163, 184, 0.45); }
+    .vault-item.next-up { opacity: 0.94; border-left-color: var(--accent-2); }
+    .vault-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.8rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; cursor: pointer; }
+    .vault-item.locked .vault-item-head { color: var(--muted); cursor: default; }
+    .vault-item.next-up .vault-item-head { color: var(--accent-2); cursor: default; }
+    .vault-ch-tag { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-2); display: block; margin-bottom: 2px; }
+    .vault-item-body { font-size: 0.71rem; color: var(--text-body); line-height: 1.46; }
+    .vault-playbook { display: none; margin-top: 7px; }
+    .vault-item.expanded .vault-playbook { display: block; }
+    .vault-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+    .mini-chip { background: rgba(128, 128, 128, 0.16); border: 1px solid var(--border); color: var(--accent); padding: 4px 9px; border-radius: 8px; font-size: 0.62rem; font-weight: 800; cursor: pointer; }
+    .mini-chip.ghost { border-color: var(--border-soft); color: var(--text); }
+
+    /* Achievements Tab List (50 items) */
+    .ach-list {
+      display: flex; flex-direction: column; gap: 7px; text-align: left;
+      margin: 6px 0 12px; max-height: 50dvh; overflow-y: auto; padding-right: 3px;
+    }
+    .ach-item {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid rgba(148, 163, 184, 0.35);
+      border-radius: 13px; padding: 9px 11px;
+      opacity: 0.72;
+    }
+    .ach-item.done {
+      opacity: 1;
+      border-color: rgba(251, 191, 36, 0.34);
+      border-left-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .ach-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; background: rgba(128, 128, 128, 0.16);
+      border: 1px solid var(--border-soft); color: var(--muted);
+    }
+    .ach-item.done .ach-icon {
+      background: linear-gradient(145deg, #fde047, #f59e0b);
+      color: #090c12; border-color: #fef08a;
+    }
+    .ach-meta { min-width: 0; flex: 1; }
+    .ach-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .ach-title { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+    .ach-item.done .ach-title { color: var(--accent); }
+    .ach-cat { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); flex-shrink: 0; }
+    .ach-desc { font-size: 0.67rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .ach-prog { font-size: 0.6rem; font-weight: 700; color: var(--accent-2); margin-top: 3px; }
+    .ach-status { font-size: 0.84rem; font-weight: 900; color: #34d399; flex-shrink: 0; }
+
+    /* 10 Gita Themes Grid */
+    .theme-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin: 12px 0 14px; max-height: 56dvh; overflow-y: auto; padding-right: 2px;
+    }
+    .theme-tile {
+      display: flex; align-items: center; gap: 9px; text-align: left;
+      padding: 10px 9px; border-radius: 13px;
+      background: rgba(128, 128, 128, 0.08); border: 1.5px solid var(--border-soft); cursor: pointer;
+    }
+    .theme-tile.active { border-color: var(--accent); background: rgba(128, 128, 128, 0.18); }
+    .theme-orb { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.28); display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px; }
+    .theme-orb-gem { width: 11px; height: 11px; border-radius: 3px; transform: rotate(45deg); }
+    .theme-meta { min-width: 0; flex: 1; }
+    .theme-name { font-size: 0.72rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .theme-desc { font-size: 0.59rem; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+
+    /* Tutorial Overlay */
+    .tut-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .tut-step-lbl { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); }
+    .tut-skip-btn { background: var(--chip-bg); border: 1px solid var(--border-soft); color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .tut-canvas-wrap { position: relative; width: 100%; height: 186px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #060913; margin-bottom: 12px; }
+    #tutCanvas { display: block; width: 100%; height: 100%; }
+    .tut-gesture-pill { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(6, 10, 20, 0.88); border: 1px solid var(--accent); color: var(--accent); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; }
+    .tut-title { font-size: 1.15rem; font-weight: 900; color: var(--accent); margin-bottom: 6px; }
+    .tut-body { font-size: 0.77rem; color: var(--text-body); line-height: 1.52; min-height: 60px; }
+    .tut-body strong { color: var(--accent); }
+    .tut-key-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .tut-key-badge { padding: 3px 9px; border-radius: 8px; font-size: 0.63rem; font-weight: 700; background: var(--chip-bg); border: 1px solid var(--border-soft); color: var(--text); }
+    .tut-dots { display: flex; justify-content: center; gap: 6px; margin: 13px 0 11px; }
+    .tut-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(148, 163, 184, 0.35); transition: all 0.2s ease; }
+    .tut-dot.active { width: 22px; background: var(--accent); }
+    .tut-btn-row { display: flex; gap: 8px; align-items: center; }
+    .tut-btn-skip-bot, .tut-btn-back { padding: 12px 13px; border-radius: 13px; border: 1px solid var(--border-soft); background: var(--chip-bg); color: var(--text); font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+    .tut-btn-next { flex: 1; padding: 12px 16px; border: none; border-radius: 13px; background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%); color: var(--on-accent); font-size: 0.85rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Active HUD -->
+      <div class="hud" id="hud">
+        <div class="hud-left">
+          <div class="score-num" id="hudScore">0</div>
+          <div class="hud-sub">
+            <span id="hudDist">0m</span>
+            <span class="orb-count">◆ <span id="hudOrbs">0</span></span>
+            <span class="mult-pill" id="hudMult">1×</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="sattva-label" id="sattvaLabel">EQUANIMITY · 55%</div>
+          <div class="sattva-track"><div class="sattva-fill" id="sattvaFill"></div></div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle Sound">♪</button>
+          <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause Game">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Subway Surfers–style live Power-Up Countdown Bars -->
+      <div class="pw-bars" id="pwBars"></div>
+
+      <!-- Temple Run–style 90° Turn Alert Banner -->
+      <div class="turn-banner" id="turnBanner">◀ TURN LEFT ◀</div>
+
+      <div class="mantra-toast" id="mantraToast">Steady in loss and gain</div>
+
+      <!-- Live Achievement Unlock Toast -->
+      <div class="ach-toast" id="achToast">
+        <div class="ach-toast-ico" id="achToastIco">★</div>
+        <div class="ach-toast-copy">
+          <div class="ach-toast-kicker">Achievement Unlocked</div>
+          <div class="ach-toast-name" id="achToastName">First Step</div>
+        </div>
+      </div>
+
+      <div class="subtle-sign">SUAESTHETIC</div>
+
+      <!-- FIRST-TIME TUTORIAL OVERLAY -->
+      <div class="overlay" id="tutorialOverlay">
+        <div class="card">
+          <div class="tut-top-row">
+            <span class="tut-step-lbl" id="tutStepLbl">TUTORIAL · 1 OF 6</span>
+            <button type="button" class="tut-skip-btn" id="tutSkipTopBtn">Skip</button>
+          </div>
+          <div class="tut-canvas-wrap">
+            <canvas id="tutCanvas"></canvas>
+            <div class="tut-gesture-pill" id="tutGesturePill">SWIPE OR USE ARROW KEYS</div>
+          </div>
+          <div class="tut-title" id="tutTitle">Welcome to RATHA</div>
+          <div class="tut-body" id="tutBody"></div>
+          <div class="tut-key-row" id="tutKeyRow"></div>
+          <div class="tut-dots" id="tutDots"></div>
+          <div class="tut-btn-row">
+            <button type="button" class="tut-btn-back" id="tutBackBtn" style="display:none;">← Back</button>
+            <button type="button" class="tut-btn-skip-bot" id="tutSkipBotBtn">Skip</button>
+            <button type="button" class="tut-btn-next" id="tutNextBtn">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- START SCREEN -->
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <div class="brand-kicker">SUAESTHETIC · Gita × Stoicism</div>
+          <div class="title-lg">RATHA</div>
+          <div class="subtitle">Path of Equanimity</div>
+          <div class="theme-pill-indicator"><span class="theme-dot-mini"></span><span id="startThemeName">Kurukshetra Dawn</span></div>
+
+          <div class="stat-strip">
+            <div class="stat-box"><div class="stat-val" id="startBestScore">0</div><div class="stat-lbl">Best</div></div>
+            <div class="stat-box"><div class="stat-val" id="startRuns">0</div><div class="stat-lbl">Runs</div></div>
+            <div class="stat-box"><div class="stat-val" id="startVaultCount">1/18</div><div class="stat-lbl">Chapters</div></div>
+            <div class="stat-box"><div class="stat-val" id="startAchCount">0/50</div><div class="stat-lbl">Trophies</div></div>
+          </div>
+
+          <div class="unlock-bar-box">
+            <div class="unlock-bar-head">
+              <span id="startNextLbl">Next: Ch. 2 · Action, Not Outcome</span>
+              <span id="startMasteryPts">0 / 100 pts</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="startProgFill"></div></div>
+            <div class="unlock-bar-sub">
+              <span>Orbs: <strong id="startTotalOrbs">0</strong></span>
+              <span>~1 lesson per 2 avg runs</span>
+            </div>
+          </div>
+
+          <div class="controls-guide">
+            <div><strong>← →</strong> (A/D): Dodge pillars &amp; take <strong>90° Turns</strong></div>
+            <div><strong>↑</strong> (W/Space): Jump <strong>Krodha</strong> · <strong>↓</strong> (S): Slide <strong>Maya</strong></div>
+            <div><strong>6 Power-Ups:</strong> Wings, Sneakers, Board, 2×, Magnet, Shield</div>
+          </div>
+
+          <button type="button" class="btn-primary" id="startBtn">Begin Run</button>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary accent" id="openVaultBtn">Vault (18)</button>
+            <button type="button" class="btn-secondary gold" id="openAchBtn">Trophies (50)</button>
+            <button type="button" class="btn-secondary" id="openThemesBtn">Themes</button>
+            <button type="button" class="btn-secondary" id="startMuteBtn" style="flex:0.65;">♪</button>
+          </div>
+          <button type="button" class="link-subtle" id="openTutorialBtn">Replay Tutorial</button>
+        </div>
+      </div>
+
+      <!-- PAUSE SCREEN -->
+      <div class="overlay" id="pauseOverlay">
+        <div class="card">
+          <div class="brand-kicker">Pause &amp; Reflect</div>
+          <div class="title-lg" style="font-size:1.68rem;">STILLNESS</div>
+          <div class="teaching-box" id="pauseTeaching"></div>
+          <button type="button" class="btn-primary" id="resumeBtn">Resume Run</button>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary gold" id="pauseAchBtn">Trophies</button>
+            <button type="button" class="btn-secondary" id="pauseThemesBtn">Themes</button>
+            <button type="button" class="btn-secondary" id="pauseRestartBtn">Restart</button>
+            <button type="button" class="btn-secondary" id="pauseHomeBtn">Menu</button>
+          </div>
+          <button type="button" class="link-subtle" id="pauseTutBtn">How to Play (Tutorial)</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / REFLECTION SCREEN -->
+      <div class="overlay" id="overOverlay">
+        <div class="card">
+          <div class="brand-kicker" id="overReason">Crystal Shattered</div>
+          <div class="title-lg" style="font-size:1.56rem;">BEGIN AGAIN</div>
+          <div class="new-best-badge" id="newBestBadge">NEW PERSONAL BEST</div>
+          <div class="unlocked-banner" id="overUnlockedBanner"></div>
+          <div class="ach-unlock-strip" id="overAchBanner"></div>
+
+          <div class="stat-strip three" style="margin-top:11px;">
+            <div class="stat-box"><div class="stat-val" id="overScore">0</div><div class="stat-lbl">Score</div></div>
+            <div class="stat-box"><div class="stat-val" id="overDist">0m</div><div class="stat-lbl">Distance</div></div>
+            <div class="stat-box"><div class="stat-val" id="overOrbs">0</div><div class="stat-lbl">Orbs</div></div>
+          </div>
+
+          <div class="unlock-bar-box" style="margin-bottom:10px;">
+            <div class="unlock-bar-head">
+              <span id="overNextLbl">Next Unlock</span>
+              <span id="overMasteryPts">0 pts</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="overProgFill"></div></div>
+          </div>
+
+          <div class="teaching-box" id="overTeaching"></div>
+
+          <button type="button" class="btn-primary" id="retryBtn">Run Again</button>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary accent" id="shareCardBtn">9:16 Card</button>
+            <button type="button" class="btn-secondary gold" id="overAchBtn">Trophies</button>
+            <button type="button" class="btn-secondary" id="overVaultBtn">Vault</button>
+            <button type="button" class="btn-secondary" id="overHomeBtn">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WISDOM VAULT (ALL 18 CHAPTERS) -->
+      <div class="overlay" id="vaultOverlay">
+        <div class="card">
+          <div class="brand-kicker">All 18 Chapters · Real-Life Playbook</div>
+          <div class="title-lg" style="font-size:1.42rem;">WISDOM VAULT</div>
+          <div class="subtitle" id="vaultSubtitle">1 of 18 unlocked</div>
+
+          <div class="unlock-bar-box" style="margin-top:10px; margin-bottom:8px;">
+            <div class="unlock-bar-head">
+              <span id="vaultProgressHead">Mastery Progress</span>
+              <span id="vaultMasteryVal">0 / 1700 pts</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="vaultProgFill"></div></div>
+            <div class="unlock-bar-sub">
+              <span>Plays: <strong id="vaultRunsVal">0</strong> (×25)</span>
+              <span>Orbs: <strong id="vaultOrbsVal">0</strong></span>
+            </div>
+          </div>
+
+          <div class="filter-row" id="vaultFilterRow">
+            <button type="button" class="filter-chip active" data-vf="all">All (18)</button>
+            <button type="button" class="filter-chip" data-vf="unlocked">Unlocked</button>
+            <button type="button" class="filter-chip" data-vf="locked">Locked</button>
+          </div>
+
+          <div class="vault-list" id="vaultList"></div>
+          <button type="button" class="btn-primary" id="closeVaultBtn">Back</button>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS TAB (50 ACHIEVEMENTS) -->
+      <div class="overlay" id="achOverlay">
+        <div class="card">
+          <div class="brand-kicker">Milestones · Gita × Stoicism</div>
+          <div class="title-lg" style="font-size:1.42rem;">ACHIEVEMENTS</div>
+          <div class="subtitle" id="achSubtitle">0 of 50 unlocked</div>
+
+          <div class="unlock-bar-box" style="margin-top:10px; margin-bottom:8px;">
+            <div class="unlock-bar-head">
+              <span>Trophy Completion</span>
+              <span id="achProgText">0 / 50 (0%)</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="achProgFill"></div></div>
+          </div>
+
+          <div class="filter-row" id="achFilterRow">
+            <button type="button" class="filter-chip active" data-af="all">All (50)</button>
+            <button type="button" class="filter-chip" data-af="unlocked">Unlocked</button>
+            <button type="button" class="filter-chip" data-af="locked">Locked</button>
+          </div>
+
+          <div class="ach-list" id="achList"></div>
+          <button type="button" class="btn-primary" id="closeAchBtn">Back</button>
+        </div>
+      </div>
+
+      <!-- 10 GITA THEMES PICKER -->
+      <div class="overlay" id="themesOverlay">
+        <div class="card">
+          <div class="brand-kicker">Saved Automatically</div>
+          <div class="title-lg" style="font-size:1.42rem;">GITA THEMES</div>
+          <div class="subtitle">10 crystalline worlds — your last theme persists</div>
+          <div class="theme-grid" id="themeGrid"></div>
+          <button type="button" class="btn-primary" id="closeThemesBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 10 BHAGAVAD GITA CRYSTALLINE THEMES
+      // ============================================================
+      var GITA_THEMES = [
+        { id: 'kurukshetra', name: 'Kurukshetra Dawn', desc: 'Ch. 1 · Amber Dusk Glass', isLight: false, bg: '#05040a', panel: 'rgba(13, 9, 20, 0.88)', panelHi: 'rgba(26, 17, 36, 0.94)', accent: '#f5b942', accentDark: '#b4740e', accent2: '#2dd4bf', onAccent: '#090b10', skyLow: [[16,6,18],[56,18,34],[148,52,46]], skyHigh: [[6,12,32],[22,44,78],[226,148,56]], roadTop: '#161121', roadBot: '#090710', groundTop: '#0b0812', groundBot: '#020206', archGlass: 'rgba(245,185,66,0.08)', archEdge: 'rgba(255,224,150,0.5)', kerb: 'rgba(245,185,66,0.82)', fogRgb: [148,72,58], monoFill: ['#7a1f3d','#35112c','#180818'], monoEdge: '#ff8da1', lowFill: ['#fb923c','#e11d48','#52061c'], highFill: ['#c084fc','#581c87'], highEdge: '#f5d0fe', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#fcd34d', scarf: '#f59e0b' },
+        { id: 'vrindavan', name: 'Vrindavan Peacock', desc: 'Yamuna Teal & Sapphire', isLight: false, bg: '#030812', panel: 'rgba(6, 18, 28, 0.88)', panelHi: 'rgba(11, 32, 48, 0.94)', accent: '#2dd4bf', accentDark: '#0f766e', accent2: '#fcd34d', onAccent: '#041b18', skyLow: [[4,14,24],[10,38,58],[28,92,108]], skyHigh: [[3,18,38],[14,62,86],[56,189,178]], roadTop: '#0b1e2b', roadBot: '#040c14', groundTop: '#06131c', groundBot: '#02060b', archGlass: 'rgba(45,212,191,0.09)', archEdge: 'rgba(153,246,228,0.52)', kerb: 'rgba(45,212,191,0.84)', fogRgb: [28,108,122], monoFill: ['#1e607a','#103147','#071422'], monoEdge: '#7dd3fc', lowFill: ['#fde047','#f97316','#431407'], highFill: ['#2dd4bf','#1e3a8a'], highEdge: '#ccfbf1', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#fde047', scarf: '#14b8a6' },
+        { id: 'sattva', name: 'Sattva Alabaster', desc: 'Ch. 14 · Bright Frost Glass', isLight: true, bg: '#dce6f2', panel: 'rgba(255, 255, 255, 0.90)', panelHi: 'rgba(241, 246, 252, 0.96)', accent: '#0284c7', accentDark: '#0369a1', accent2: '#d97706', onAccent: '#ffffff', skyLow: [[196,212,230],[218,228,240],[244,232,214]], skyHigh: [[166,208,240],[210,232,248],[254,248,232]], roadTop: '#c4d2e2', roadBot: '#dbe4ef', groundTop: '#d4dfec', groundBot: '#eef3f9', archGlass: 'rgba(255,255,255,0.30)', archEdge: 'rgba(255,255,255,0.92)', kerb: 'rgba(2,132,199,0.78)', fogRgb: [228,236,246], monoFill: ['#475569','#334155','#1e293b'], monoEdge: '#0284c7', lowFill: ['#fb7185','#e11d48','#881337'], highFill: ['#0284c7','#1e3a8a'], highEdge: '#bae6fd', goodGlass: '#059669', badGlass: '#e11d48', orb: '#f59e0b', scarf: '#0284c7' },
+        { id: 'vaikuntha', name: 'Vaikuntha Sapphire', desc: 'Cosmic Ocean & Starlight', isLight: false, bg: '#030513', panel: 'rgba(8, 12, 34, 0.88)', panelHi: 'rgba(16, 24, 58, 0.94)', accent: '#60a5fa', accentDark: '#2563eb', accent2: '#e2e8f0', onAccent: '#040a1e', skyLow: [[4,7,26],[12,22,62],[38,64,138]], skyHigh: [[3,8,32],[18,42,108],[96,165,250]], roadTop: '#0d1433', roadBot: '#050819', groundTop: '#070b1e', groundBot: '#02030b', archGlass: 'rgba(96,165,250,0.09)', archEdge: 'rgba(191,219,254,0.54)', kerb: 'rgba(147,197,253,0.78)', fogRgb: [46,76,152], monoFill: ['#4338ca','#1e1b4b','#0f0e2c'], monoEdge: '#bfdbfe', lowFill: ['#f472b6','#be185d','#500724'], highFill: ['#60a5fa','#1e3a8a'], highEdge: '#dbeafe', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#f8fafc', scarf: '#60a5fa' },
+        { id: 'vishwaroopa', name: 'Vishwaroopa Gold', desc: 'Ch. 11 · Solar Prism Obsidian', isLight: false, bg: '#080502', panel: 'rgba(20, 14, 6, 0.90)', panelHi: 'rgba(34, 24, 10, 0.95)', accent: '#fbbf24', accentDark: '#b45309', accent2: '#fef08a', onAccent: '#140c02', skyLow: [[16,10,4],[58,34,10],[164,98,22]], skyHigh: [[24,14,4],[92,56,14],[248,198,66]], roadTop: '#1c150a', roadBot: '#0a0703', groundTop: '#120d06', groundBot: '#040301', archGlass: 'rgba(251,191,36,0.09)', archEdge: 'rgba(254,240,138,0.56)', kerb: 'rgba(251,191,36,0.86)', fogRgb: [168,108,28], monoFill: ['#92400e','#451a03','#1f1004'], monoEdge: '#fef08a', lowFill: ['#fb7185','#dc2626','#450a0a'], highFill: ['#f59e0b','#78350f'], highEdge: '#fef9c3', goodGlass: '#4ade80', badGlass: '#fb7185', orb: '#fef08a', scarf: '#fbbf24' },
+        { id: 'sankhya', name: 'Sankhya Frost', desc: 'Ch. 2 · Arctic Crystal Glass', isLight: false, bg: '#040b12', panel: 'rgba(8, 20, 32, 0.88)', panelHi: 'rgba(14, 34, 52, 0.94)', accent: '#38bdf8', accentDark: '#0369a1', accent2: '#bae6fd', onAccent: '#04121d', skyLow: [[6,16,28],[16,42,68],[48,104,138]], skyHigh: [[8,24,42],[28,72,108],[125,211,252]], roadTop: '#0e2030', roadBot: '#050c14', groundTop: '#081420', groundBot: '#02060a', archGlass: 'rgba(125,211,252,0.1)', archEdge: 'rgba(224,242,254,0.6)', kerb: 'rgba(56,189,248,0.82)', fogRgb: [68,128,162], monoFill: ['#075985','#082f49','#051a2a'], monoEdge: '#e0f2fe', lowFill: ['#fb7185','#be123c','#4c0519'], highFill: ['#38bdf8','#155e75'], highEdge: '#e0f2fe', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#e0f2fe', scarf: '#38bdf8' },
+        { id: 'karmayoga', name: 'Karmayoga Bronze', desc: 'Ch. 3 · Forged Copper Slate', isLight: false, bg: '#0a0705', panel: 'rgba(22, 15, 11, 0.88)', panelHi: 'rgba(36, 25, 18, 0.94)', accent: '#fb923c', accentDark: '#c2410c', accent2: '#fde68a', onAccent: '#1a0a04', skyLow: [[18,10,6],[56,28,18],[136,68,38]], skyHigh: [[22,14,10],[82,46,28],[218,124,62]], roadTop: '#1d140f', roadBot: '#0b0705', groundTop: '#120c09', groundBot: '#050302', archGlass: 'rgba(251,146,60,0.08)', archEdge: 'rgba(254,215,170,0.48)', kerb: 'rgba(251,146,60,0.8)', fogRgb: [148,78,44], monoFill: ['#9a3412','#431407','#1f0904'], monoEdge: '#fed7aa', lowFill: ['#fde047','#ea580c','#431407'], highFill: ['#d97706','#451a03'], highEdge: '#fde68a', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#fed7aa', scarf: '#fb923c' },
+        { id: 'dhyana', name: 'Dhyana Lotus', desc: 'Ch. 6 · Amethyst & Rose Quartz', isLight: false, bg: '#0b0612', panel: 'rgba(22, 12, 34, 0.88)', panelHi: 'rgba(36, 20, 56, 0.94)', accent: '#f9a8d4', accentDark: '#be185d', accent2: '#c084fc', onAccent: '#220718', skyLow: [[16,8,28],[48,20,74],[126,52,110]], skyHigh: [[18,10,38],[76,36,112],[224,128,182]], roadTop: '#1c112b', roadBot: '#0a0612', groundTop: '#110a1a', groundBot: '#040208', archGlass: 'rgba(249,168,212,0.09)', archEdge: 'rgba(252,231,243,0.52)', kerb: 'rgba(249,168,212,0.78)', fogRgb: [128,62,118], monoFill: ['#6b21a8','#3b0764','#1d0533'], monoEdge: '#f5d0fe', lowFill: ['#fb7185','#9d174d','#500724'], highFill: ['#a855f7','#4c1d95'], highEdge: '#fae8ff', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#fbcfe8', scarf: '#f472b6' },
+        { id: 'prakriti', name: 'Prakriti Jade', desc: 'Ch. 13 · Emerald Mist Glass', isLight: false, bg: '#040d09', panel: 'rgba(8, 24, 18, 0.88)', panelHi: 'rgba(14, 38, 28, 0.94)', accent: '#34d399', accentDark: '#047857', accent2: '#a7f3d0', onAccent: '#031d14', skyLow: [[4,16,12],[12,46,34],[32,104,78]], skyHigh: [[6,22,16],[22,74,56],[78,198,148]], roadTop: '#0d2219', roadBot: '#050d09', groundTop: '#07140f', groundBot: '#020604', archGlass: 'rgba(52,211,153,0.09)', archEdge: 'rgba(167,243,208,0.52)', kerb: 'rgba(52,211,153,0.8)', fogRgb: [36,118,88], monoFill: ['#047857','#064e3b','#022c22'], monoEdge: '#a7f3d0', lowFill: ['#fbbf24','#ea580c','#431407'], highFill: ['#10b981','#064e3b'], highEdge: '#d1fae5', goodGlass: '#86efac', badGlass: '#fb7185', orb: '#fef08a', scarf: '#34d399' },
+        { id: 'pralaya', name: 'Pralaya Silver', desc: 'Ch. 8 · Obsidian & Liquid Silver', isLight: false, bg: '#050608', panel: 'rgba(14, 16, 22, 0.90)', panelHi: 'rgba(26, 30, 38, 0.95)', accent: '#e2e8f0', accentDark: '#64748b', accent2: '#94a3b8', onAccent: '#090b10', skyLow: [[8,9,12],[26,30,38],[68,76,92]], skyHigh: [[12,14,20],[46,52,66],[176,188,206]], roadTop: '#161922', roadBot: '#07080b', groundTop: '#0c0e14', groundBot: '#030305', archGlass: 'rgba(226,232,240,0.09)', archEdge: 'rgba(255,255,255,0.6)', kerb: 'rgba(226,232,240,0.78)', fogRgb: [86,96,114], monoFill: ['#475569','#1e293b','#0f172a'], monoEdge: '#ffffff', lowFill: ['#fb7185','#e11d48','#4c0519'], highFill: ['#64748b','#1e293b'], highEdge: '#f8fafc', goodGlass: '#34d399', badGlass: '#fb7185', orb: '#f8fafc', scarf: '#cbd5e1' }
+      ];
+
+      // ============================================================
+      // 2. ALL 18 CHAPTERS — ~1 LESSON PER 2 AVERAGE RUNS (100 PTS EACH)
+      // Mastery = (totalRuns * 25) + totalOrbs | Avg ~25 orbs/run ≈ 50 pts/run
+      // ============================================================
+      var MAX_MASTERY_PTS = 1700;
+      var TEACHINGS = [
+        { id: 't1', ch: 1, sanskrit: 'Arjuna Vishada Yoga', reqPts: 0, theme: 'Pause Before You Quit',
+          gita: 'Overwhelmed by sorrow on the battlefield, Arjuna dropped his bow and arrows and sat down inside his chariot.', gitaRef: 'Bhagavad Gita 1.47',
+          stoic: 'There are more things likely to frighten us than to crush us; we suffer more often in imagination than in reality.', stoicRef: 'Seneca, Moral Letters 13.4',
+          realLife: 'You open an alarming message, face a hard setback, or hit a tense argument—and your mind leaps straight to disaster, making you freeze or send a harsh reply you regret.',
+          steps: ['Notice the body cue first (tight jaw, racing heart) and delay any big reaction for 90 seconds.', 'Write two columns: "Confirmed Fact Right Now" vs. "Fear My Mind Added".', 'Pick one calm, reversible step you can complete in 15 minutes instead of abandoning the effort.'],
+          question: 'Which problem am I treating as a disaster today before checking whether it is actually true?' },
+        { id: 't2', ch: 2, sanskrit: 'Sankhya Yoga', reqPts: 100, theme: 'Action, Not Outcome',
+          gita: 'You have a right to perform your duty alone, never to the fruits of your actions; let neither reward nor inaction drive you.', gitaRef: 'Bhagavad Gita 2.47',
+          stoic: 'Within our control are opinion, aim, desire, aversion, and our own actions; beyond our control are body, property, reputation, and office.', stoicRef: 'Epictetus, Enchiridion 1',
+          realLife: 'Waiting on an exam result, job decision, promotion, or approval drains your mental battery while lowering today’s quality. Checking updates repeatedly changes zero outcomes.',
+          steps: ['Draw a line: left = preparation, honesty, effort; right = others’ verdicts, timing, luck.', 'Commit full attention to your left-side checklist; restrict outcome-checking to one 10-minute slot.', 'Score your day strictly on effort quality, not on applause or external results.'],
+          question: 'If nobody would praise or judge today’s effort, would I still do it cleanly?' },
+        { id: 't3', ch: 3, sanskrit: 'Karma Yoga', reqPts: 200, theme: 'Walk Your Own Assigned Path',
+          gita: 'One’s own duty, even performed imperfectly, is better than another’s duty performed well; another’s path breeds fear.', gitaRef: 'Bhagavad Gita 3.35',
+          stoic: 'Remember that you are an actor in a drama assigned to you; your business is simply to play the given part well.', stoicRef: 'Epictetus, Enchiridion 17',
+          realLife: 'Social feeds and peer chatter push you to copy someone else’s career lane, income timeline, or lifestyle—leaving you distracted in your own real responsibilities.',
+          steps: ['List the 3 core roles that matter right now (craft/work, health, close relationships).', 'Mute one comparison trigger this week that pulls your eyes onto someone else’s lane.', 'Define excellence in your own role with plain numbers: focused hours, promises kept, sleep honored.'],
+          question: 'Where am I wasting energy imitating someone else’s role instead of mastering mine?' },
+        { id: 't4', ch: 4, sanskrit: 'Jnana Karma Sanyasa Yoga', reqPts: 300, theme: 'Clear Thinking Purifies Action',
+          gita: 'In this world there is nothing as sublime and purifying as true knowledge.', gitaRef: 'Bhagavad Gita 4.38',
+          stoic: 'Look inward; within is the fountain of good, ready to well up whenever you keep digging.', stoicRef: 'Marcus Aurelius, Meditations 7.59',
+          realLife: 'Most repeated mistakes in money, habits, or conflict come from autopilot assumptions and rumors rather than pausing to verify root causes.',
+          steps: ['Before large purchases or major commitments, pause 24 hours to check the underlying facts.', 'Keep a 3-line "Lesson Log" recording what assumption failed and the rule preventing a repeat.', 'Trade 15 minutes of passive scrolling daily for focused reading, notes, or skill practice.'],
+          question: 'Which recurring problem would shrink if I studied its root cause for one focused hour?' },
+        { id: 't5', ch: 5, sanskrit: 'Karma Sanyasa Yoga', reqPts: 400, theme: 'Engaged Yet Untouched',
+          gita: 'One who performs duty without attachment, surrendering results, remains untouched like a lotus leaf in water.', gitaRef: 'Bhagavad Gita 5.10',
+          stoic: 'Be like the rocky headland against which waves continually break; it stands firm and tames the fury of the water around it.', stoicRef: 'Marcus Aurelius, Meditations 4.49',
+          realLife: 'Office friction, delays, and tense conversations cling to your mood and follow you home—ruining dinner, workouts, and sleep long after the event ended.',
+          steps: ['Use a 5-minute transition ritual after work (walk, splash cold water, change clothes) to leave work stress outside.', 'Practice friendly boundaries: stay diligent and courteous without absorbing someone else’s panic.', 'Extract the useful 10% from criticism and let the emotional sting roll right off.'],
+          question: 'What friction from earlier today am I still carrying unnecessarily?' },
+        { id: 't6', ch: 6, sanskrit: 'Dhyana Yoga', reqPts: 500, theme: 'Be Your Own Ally',
+          gita: 'One must elevate oneself with the help of the mind, and not degrade oneself; the mind can be either friend or enemy.', gitaRef: 'Bhagavad Gita 6.5',
+          stoic: 'The impediment to action advances action. What stands in the way becomes the way.', stoicRef: 'Marcus Aurelius, Meditations 5.20',
+          realLife: 'Missing one workout, fumbling a talk, or breaking a streak flips inner dialogue into "I always fail"—causing a multi-day slide instead of a clean recovery.',
+          steps: ['Replace identity labels ("I’m lazy") with facts ("I skipped tonight—reset tomorrow").', 'Apply "Never Miss Twice": one off day is noise; the next rep rebuilds rhythm.', 'Reframe one frustration today as a live training rep for patience or clarity.'],
+          question: 'If a close friend made my exact mistake, what fair next step would I advise?' },
+        { id: 't7', ch: 7, sanskrit: 'Jnana Vijnana Yoga', reqPts: 600, theme: 'Separate Event From Story',
+          gita: 'There is no higher truth than the unifying source; all things rest in it like pearls strung on a thread.', gitaRef: 'Bhagavad Gita 7.7',
+          stoic: 'People are disturbed not by things themselves, but by the opinions and notions they form about those things.', stoicRef: 'Epictetus, Enchiridion 5',
+          realLife: 'A late reply feels like disrespect; a slow week feels like career failure. Unconnected facts trigger stress when your mind strings them into a harsh narrative.',
+          steps: ['State the bare camera-lens fact first ("No reply in 5 hours"), stripped of mind-reading.', 'Write two neutral explanations (busy meeting, low battery) to break tunnel vision.', 'Act strictly on confirmed facts—never escalate over an unverified assumption.'],
+          question: 'What story am I projecting onto a neutral event right now?' },
+        { id: 't8', ch: 8, sanskrit: 'Aksara Brahma Yoga', reqPts: 700, theme: 'Stay Anchored Amid Change',
+          gita: 'Keep your mind anchored steadily on the highest truth at all times, and carry forward your duty.', gitaRef: 'Bhagavad Gita 8.7',
+          stoic: 'Some of what exists is already gone; change and flux constantly remake the world, just as time remakes eternity.', stoicRef: 'Marcus Aurelius, Meditations 6.15',
+          realLife: 'Roles reorganize, markets shift, energy fluctuates, and relationships evolve. Clinging tightly to how last year worked makes adaptation slow and painful.',
+          steps: ['Anchor internally on 2 unchanging personal values (integrity, steady effort) regardless of external shifts.', 'Ask weekly: "What skill or habit becomes most valuable in this new season?"', 'Begin one postponed conversation or task this week instead of waiting for ideal timing.'],
+          question: 'Which temporary circumstance am I treating as if it should stay fixed forever?' },
+        { id: 't9', ch: 9, sanskrit: 'Raja Vidya Yoga', reqPts: 800, theme: 'Work With Reality, Not Against It',
+          gita: 'To those steadily absorbed with exclusive devotion, holding focus consistently, what they need is sustained and preserved.', gitaRef: 'Bhagavad Gita 9.22',
+          stoic: 'Do not demand that things happen as you wish; wish them to happen as they do, and your life will flow smoothly.', stoicRef: 'Epictetus, Enchiridion 8',
+          realLife: 'Half your energy leaks into wishing lines moved faster, traffic disappeared, or systems ran effortlessly—yet resentment never speeds up slow processes.',
+          steps: ['During delays or bureaucracy, consciously drop the gripe ("This is today’s reality—now what?").', 'Turn dead waiting time into calm utility: listen, plan tomorrow’s top task, or breathe evenly.', 'Name 3 steady strengths you already hold before chasing the next upgrade.'],
+          question: 'Where am I fighting reality instead of using the time it just handed me?' },
+        { id: 't10', ch: 10, sanskrit: 'Vibhuti Yoga', reqPts: 900, theme: 'The Quiet Retreat Within',
+          gita: 'I am the Self seated in the hearts of all living beings.', gitaRef: 'Bhagavad Gita 10.20',
+          stoic: 'No retreat is quieter or more free from trouble than retiring into your own soul—disturbance comes only from your own perceptions.', stoicRef: 'Marcus Aurelius, Meditations 4.3',
+          realLife: 'Nonstop notifications, group chats, and crammed schedules drain judgment until small choices feel heavy. What feels like needing a vacation is often needing daily silence.',
+          steps: ['Guard the first 20 waking minutes screen-free (water, stretch, calm breathing).', 'Take one 5-minute solo break mid-afternoon with no audio or screen.', 'Before replying in a heated thread, take three exhales longer than your inhales.'],
+          question: 'How many minutes of genuine, distraction-free quiet did I give my mind today?' },
+        { id: 't11', ch: 11, sanskrit: 'Vishwaroopa Darshana Yoga', reqPts: 1000, theme: 'Perspective Against Ego',
+          gita: 'Therefore arise and fulfill your part; step forward to carry out what the moment asks.', gitaRef: 'Bhagavad Gita 11.33',
+          stoic: 'Carry out your duty without letting station or power go to your head; stay grounded and remember the scale of the whole.', stoicRef: 'Marcus Aurelius, Meditations 6.30',
+          realLife: 'Wins puff up pride into entitlement; losses shrink focus into despair. Both happen when you zoom in too tightly on yourself and lose wider perspective.',
+          steps: ['Run the "5-Year Zoom-Out": will today’s slight or stumble matter five years from now?', 'When praised or promoted, immediately credit one person or circumstance that helped.', 'Step into today’s brave move even when you cannot see the whole map ahead.'],
+          question: 'Does my current stress deserve this much scale—or am I zoomed in too close?' },
+        { id: 't12', ch: 12, sanskrit: 'Bhakti Yoga', reqPts: 1100, theme: 'Strength Looks Like Kindness',
+          gita: 'One who is free from malice, a kind and non-envious friend to all beings, steady in composure, is deeply dear.', gitaRef: 'Bhagavad Gita 12.13–14',
+          stoic: 'Kindness is invincible when genuine—not ironic or fake; anger and complaining are weakness, not strength.', stoicRef: 'Marcus Aurelius, Meditations 11.18',
+          realLife: 'Sarcasm, silent treatment, or sharp barbs feel satisfying for 10 seconds while quietly eroding trust at home and work.',
+          steps: ['Hold firm boundaries with a calm voice—drop mocking tones during disagreements.', 'Celebrate a peer’s success openly without measuring it against your own timeline.', 'Offer one quiet, unannounced act of help today to someone carrying heavy weight.'],
+          question: 'Did my toughest interaction today leave both sides calmer—or only feed my pride?' },
+        { id: 't13', ch: 13, sanskrit: 'Kshetra Kshetrajna Yoga', reqPts: 1200, theme: 'Notice the Field, Be the Knower',
+          gita: 'This body is called kshetra (the field of activities), and the one who discerns it clearly is called the knower of the field.', gitaRef: 'Bhagavad Gita 13.2',
+          stoic: 'It is not the person who gives abuse or blows who affronts you, but your own opinion judging it to be an affront.', stoicRef: 'Epictetus, Enchiridion 20',
+          realLife: 'Fatigue, hunger, jealousy, or a careless remark occur inside "the field". Confusing passing weather with your true self produces impulsive choices.',
+          steps: ['Label emotions in third person: "Notice irritation rising" instead of "I am furious."', 'Run a quick HALT check (Hungry, Angry, Lonely, Tired?) before deciding anything important.', 'Keep your inner peace off anyone else’s remote control when they speak carelessly.'],
+          question: 'Am I responding from steady judgment—or from temporary tiredness and ego?' },
+        { id: 't14', ch: 14, sanskrit: 'Gunatraya Vibhaga Yoga', reqPts: 1300, theme: 'Balanced Beyond Moods',
+          gita: 'Steady in composure beyond the shifting modes (gunas), remaining balanced in pleasure and pain, praise and blame.', gitaRef: 'Bhagavad Gita 14.22–25',
+          stoic: 'Everything rests on opinion, and opinion lies in your power; drop it to round the headland into a calm, waveless bay.', stoicRef: 'Marcus Aurelius, Meditations 12.22',
+          realLife: 'Motivation surges one day and heaviness settles the next, while a single compliment or critique swings your confidence.',
+          steps: ['Build steady baseline routines (sleep, water, movement) that run even on low-mood days.', 'Avoid big promises while euphoric and avoid cancelling good plans while tired.', 'Treat both praise and criticism gently—useful information, never verdicts on your worth.'],
+          question: 'Which core habits keep running cleanly even on my lowest-energy days?' },
+        { id: 't15', ch: 15, sanskrit: 'Purushottama Yoga', reqPts: 1400, theme: 'Audit What Occupies Your Mind',
+          gita: 'Seated in the heart of every being, from that inner source arise memory, knowledge, and forgetfulness.', gitaRef: 'Bhagavad Gita 15.15',
+          stoic: 'Always pause and ask plainly: what is in my mind right now?', stoicRef: 'Marcus Aurelius, Meditations 12.19',
+          realLife: 'Hours evaporate into background loops—replaying old awkward lines, scrolling trivia, or rehearsing arguments that never happen.',
+          steps: ['Set two silent daily check-ins (noon & night): "What is occupying my mind right now?"', 'Prune media inputs deliberately—repeated viewing shapes what surfaces in memory.', 'Capture lingering tasks onto one sheet so your brain stops repeating them.'],
+          question: 'Is the main thought running in my head right now worth the hours I give it?' },
+        { id: 't16', ch: 16, sanskrit: 'Daivasura Sampad Yoga', reqPts: 1500, theme: 'Guard the Three Destructive Gates',
+          gita: 'Three gates lead straight to self-destruction: unchecked desire (kama), anger (krodha), and greed (lobha). Abandon all three.', gitaRef: 'Bhagavad Gita 16.21',
+          stoic: 'With every event, ask what inner ability meets it—restraint for desire, endurance for pain, patience for provocation.', stoicRef: 'Epictetus, Enchiridion 10',
+          realLife: 'Impulse desire drains savings; sudden anger burns hard-earned trust; greed keeps moving the goalpost so "enough" never arrives.',
+          steps: ['Desire: enforce a 48-hour cooling-off rule before non-essential buys or emotional replies.', 'Anger: drop your shoulders, lower your voice, and wait until morning to address big grievances.', 'Greed: write down your real "enough" threshold for workload, status, and spending.'],
+          question: 'Which gate—craving, anger, or greed—pulled hardest on me this week?' },
+        { id: 't17', ch: 17, sanskrit: 'Shraddhatraya Vibhaga Yoga', reqPts: 1600, theme: 'Proof Lives in Daily Habits',
+          gita: 'A person’s faith mirrors the predominant quality of their nature (gunas)—you grow into what you consistently revere.', gitaRef: 'Bhagavad Gita 17.3',
+          stoic: 'Never merely call yourself a philosopher or chatter about theories; act in accordance with them.', stoicRef: 'Epictetus, Enchiridion 46',
+          realLife: 'Collecting inspiring books and quotes feels productive, yet nothing shifts until those principles shape how you eat, spend, speak under pressure, and keep promises.',
+          steps: ['Audit your real values from your last 7 days of calendar time and spending—not wish lists.', 'Stop announcing goals early for cheap validation; execute quietly for 30 days.', 'Move one vital habit (sleep, study, exercise) from "intent" into a locked calendar block.'],
+          question: 'If a stranger judged my values only from last week’s actions, what would they conclude?' },
+        { id: 't18', ch: 18, sanskrit: 'Moksha Sanyasa Yoga', reqPts: 1700, theme: 'Reflect Fully, Then Act',
+          gita: 'I have shared this deepest wisdom with you; now reflect upon it completely—and then act as you choose.', gitaRef: 'Bhagavad Gita 18.63',
+          stoic: 'No longer talk about what a good person ought to be—simply be one.', stoicRef: 'Marcus Aurelius, Meditations 10.16',
+          realLife: 'Real philosophy never demands blind obedience or endless analysis paralysis. You weigh principles honestly against life, choose clearly, and own the path.',
+          steps: ['Pick ONE chapter from this vault targeting your single biggest current friction.', 'Run a focused 14-day experiment living that single rule without piling on ten others.', 'Review honestly on Day 14: keep what sharpened your calm, drop what stayed mere talk.'],
+          question: 'Which single principle am I ready to stop admiring and start living tomorrow morning?' }
+      ];
+
+      // ============================================================
+      // 3. 50 ACHIEVEMENTS (LIVE TRACKED & PERSISTED)
+      // ============================================================
+      var ACHIEVEMENTS = [
+        { id: 'a01', cat: 'Runs', icon: '✦', title: 'First Step', desc: 'Complete 1 run.' },
+        { id: 'a02', cat: 'Runs', icon: '↺', title: 'Returning Pilgrim', desc: 'Complete 3 runs.' },
+        { id: 'a03', cat: 'Runs', icon: '◎', title: 'Steady Practice', desc: 'Complete 5 runs.' },
+        { id: 'a04', cat: 'Runs', icon: '◈', title: 'Devoted Runner', desc: 'Complete 10 runs.' },
+        { id: 'a05', cat: 'Runs', icon: '⬡', title: 'Disciplined Will', desc: 'Complete 20 runs.' },
+        { id: 'a06', cat: 'Runs', icon: '♛', title: 'Veteran of the Path', desc: 'Complete 35 runs.' },
+        { id: 'a07', cat: 'Distance', icon: '→', title: 'First Hundred', desc: 'Reach 100m in one run.' },
+        { id: 'a08', cat: 'Distance', icon: '⇢', title: 'Quarter Mile', desc: 'Reach 250m in one run.' },
+        { id: 'a09', cat: 'Distance', icon: '⟹', title: 'Unshaken Stride', desc: 'Reach 500m in one run.' },
+        { id: 'a10', cat: 'Distance', icon: '⟾', title: 'Charioteer', desc: 'Reach 800m in one run.' },
+        { id: 'a11', cat: 'Distance', icon: '✺', title: 'Beyond the Horizon', desc: 'Reach 1,200m in one run.' },
+        { id: 'a12', cat: 'Distance', icon: '∞', title: 'Endless Equanimity', desc: 'Reach 2,000m in one run.' },
+        { id: 'a13', cat: 'Distance', icon: '◎', title: 'Lifetime Traveler', desc: 'Travel 2,500m total.' },
+        { id: 'a14', cat: 'Distance', icon: '✹', title: 'Wayfarer', desc: 'Travel 10,000m total.' },
+        { id: 'a15', cat: 'Score', icon: '①', title: 'Spark of Focus', desc: 'Score 500 in one run.' },
+        { id: 'a16', cat: 'Score', icon: '②', title: 'Rising Momentum', desc: 'Score 1,500 in one run.' },
+        { id: 'a17', cat: 'Score', icon: '③', title: 'Clear Resolve', desc: 'Score 3,500 in one run.' },
+        { id: 'a18', cat: 'Score', icon: '④', title: 'High Sattva Score', desc: 'Score 7,500 in one run.' },
+        { id: 'a19', cat: 'Score', icon: '★', title: 'Legendary Run', desc: 'Score 15,000 in one run.' },
+        { id: 'a20', cat: 'Orbs', icon: '◆', title: 'First Lotus', desc: 'Collect 10 orbs in one run.' },
+        { id: 'a21', cat: 'Orbs', icon: '❖', title: 'Lotus Gatherer', desc: 'Collect 30 orbs in one run.' },
+        { id: 'a22', cat: 'Orbs', icon: '✧', title: 'Abundant Grace', desc: 'Collect 60 orbs in one run.' },
+        { id: 'a23', cat: 'Orbs', icon: '☀', title: 'Sky Harvest', desc: 'Collect 100 orbs in one run.' },
+        { id: 'a24', cat: 'Orbs', icon: '◈', title: 'Hundred Orbs', desc: 'Collect 100 total orbs.' },
+        { id: 'a25', cat: 'Orbs', icon: '⬟', title: 'Five Hundred Orbs', desc: 'Collect 500 total orbs.' },
+        { id: 'a26', cat: 'Orbs', icon: '❂', title: 'Thousandfold Light', desc: 'Collect 1,000 total orbs.' },
+        { id: 'a27', cat: 'Turns', icon: '↱', title: 'Sharp Corner', desc: 'Make your first 90° turn.' },
+        { id: 'a28', cat: 'Turns', icon: '↻', title: 'Nimble Chariot', desc: 'Make 10 total 90° turns.' },
+        { id: 'a29', cat: 'Turns', icon: '↺', title: 'Corner Master', desc: 'Make 30 total 90° turns.' },
+        { id: 'a30', cat: 'Turns', icon: '⤿', title: 'Winding Path', desc: 'Make 5 turns in one run.' },
+        { id: 'a31', cat: 'Gates', icon: '✓', title: 'Chose Control', desc: 'Shatter 1 DUTY/CONTROL gate.' },
+        { id: 'a32', cat: 'Gates', icon: '⛨', title: 'Steadfast Dharma', desc: 'Shatter 10 good gates total.' },
+        { id: 'a33', cat: 'Gates', icon: '⚜', title: 'Pure Discernment', desc: 'Shatter 25 good gates total.' },
+        { id: 'a34', cat: 'Gates', icon: '✸', title: 'Three Truths', desc: 'Shatter 3 good gates in one run.' },
+        { id: 'a35', cat: 'Mastery', icon: '☯', title: 'Calm Observer', desc: 'Reach 90% Equanimity.' },
+        { id: 'a36', cat: 'Mastery', icon: 'ॐ', title: 'Sthitaprajna', desc: 'Hold 85%+ Equanimity for 15s.' },
+        { id: 'a37', cat: 'Mastery', icon: '⚡', title: 'Close Shave', desc: 'Trigger 1 pillar near-miss.' },
+        { id: 'a38', cat: 'Mastery', icon: '⚔', title: 'Razor Precision', desc: 'Trigger 15 total near-misses.' },
+        { id: 'a39', cat: 'Mastery', icon: '❖', title: 'Glass Breaker', desc: 'Shatter 10 glass gates/barriers.' },
+        { id: 'a40', cat: 'Powers', icon: '🕊', title: 'Sky Walker', desc: 'Fly using Garuda Wings.' },
+        { id: 'a41', cat: 'Powers', icon: '🪽', title: 'Mighty Leap', desc: 'Jump with Hanuman Sneakers.' },
+        { id: 'a42', cat: 'Powers', icon: '×2', title: 'Double Radiance', desc: 'Activate Tejas 2× Multiplier.' },
+        { id: 'a43', cat: 'Powers', icon: '🏄', title: 'Solar Rider', desc: 'Ride the Surya Hoverboard.' },
+        { id: 'a44', cat: 'Powers', icon: '🧲', title: 'Magnetic Mind', desc: 'Activate Viveka Magnet.' },
+        { id: 'a45', cat: 'Powers', icon: '🛡', title: 'Armored Peace', desc: 'Equip Ataraxia Shield.' },
+        { id: 'a46', cat: 'Powers', icon: '✦', title: 'Arsenal of Virtue', desc: 'Use all 6 unique power-ups.' },
+        { id: 'a47', cat: 'Powers', icon: '8×', title: 'Eightfold Surge', desc: 'Reach 8× score multiplier.' },
+        { id: 'a48', cat: 'Powers', icon: '♡', title: 'Unscathed Grace', desc: 'Survive 3 hits via Shield/Board.' },
+        { id: 'a49', cat: 'Collection', icon: '🎨', title: 'Seeker of Hues', desc: 'Try 5 different Gita themes.' },
+        { id: 'a50', cat: 'Collection', icon: '📜', title: 'Master of the Gita', desc: 'Unlock all 18 chapters.' }
+      ];
+
+      var POWER_META = {
+        magnet:     { name: 'VIVEKA',   short: 'MAG',  color: '#2dd4bf', dur: 7.0,  toast: 'Viveka · Magnetic Pull (7s)', icon: '🧲' },
+        shield:     { name: 'ATARAXIA', short: 'SHD',  color: '#f5b942', dur: 0,    toast: 'Ataraxia · Lotus Shield Active', icon: '🛡' },
+        jetpack:    { name: 'GARUDA',   short: 'FLY',  color: '#38bdf8', dur: 7.0,  toast: 'Garuda Wings · Sky Flight (7s)!', icon: '✈' },
+        sneakers:   { name: 'HANUMAN',  short: 'LEAP', color: '#4ade80', dur: 9.0,  toast: 'Hanuman Leap · Super Jump (9s)!', icon: '⚡' },
+        double:     { name: 'TEJAS 2×', short: '2×',   color: '#e879f9', dur: 10.0, toast: 'Tejas · 2× Score Surge (10s)!', icon: '★' },
+        hoverboard: { name: 'SURYA',    short: 'BRD',  color: '#fb923c', dur: 10.0, toast: 'Surya Board · Crash-Proof Ride (10s)!', icon: '◈' }
+      };
+
+      var TUTORIAL_STEPS = [
+        { scene: 'welcome', kicker: 'TUTORIAL · 1 OF 6', pill: 'SWIPE OR ARROW KEYS', title: 'Welcome to RATHA',
+          body: 'Sprint down a reflective crystal corridor uniting <strong>Bhagavad Gita</strong> &amp; <strong>Stoic</strong> wisdom. Keep <strong>Equanimity</strong> high, unlock <strong>18 practical chapters</strong> (~1 per 2 runs), and chase <strong>50 trophies</strong>.',
+          keys: ['Mobile: Swipe', 'PC: ← → ↑ ↓ / Space', 'M: Mute'] },
+        { scene: 'moha', kicker: 'TUTORIAL · 2 OF 6', pill: '← SWIPE LEFT / RIGHT →', title: 'Dodge Moha Pillars',
+          body: 'Tall obsidian-crystal <strong>Moha (Ego) Pillars</strong> block an entire lane. Switch into an open lane early — or vault right over them with <strong>Hanuman Leap</strong> sneakers.',
+          keys: ['Swipe Left / Right', 'A / D Keys', 'Near-miss = +15 pts'] },
+        { scene: 'krodha', kicker: 'TUTORIAL · 3 OF 6', pill: '↑ SWIPE UP TO JUMP', title: 'Jump Krodha Barriers',
+          body: 'Wide blazing <strong>Krodha (Anger) Barriers</strong> sit low across the lane with <strong>UP ↑↑</strong> arrows. Jump over the crystal spikes and grab the arc of orbs.',
+          keys: ['Swipe Up', 'W / ↑ / Space', '↓ Mid-Air = Fast Drop'] },
+        { scene: 'maya', kicker: 'TUTORIAL · 4 OF 6', pill: '↓ SWIPE DOWN TO SLIDE', title: 'Slide Under Maya Beams',
+          body: 'Massive frosted-glass <strong>Maya (Illusion) Beams</strong> hang low with caution hazard lips and <strong>DOWN ↓↓</strong> arrows. Slide straight through the bright gap underneath.',
+          keys: ['Swipe Down', 'S / ↓ Key', 'Safe Gap Highlight'] },
+        { scene: 'turn', kicker: 'TUTORIAL · 5 OF 6', pill: '← OR → AT 90° CORNER', title: 'Temple Run–Style Turns',
+          body: 'Watch for giant pulsing <strong>◀ TURN LEFT ◀</strong> or <strong>▶ TURN RIGHT ▶</strong> chambers. Swipe or tap the arrow key in that direction before hitting the rear wall to sweep smoothly into the next hall.',
+          keys: ['Swipe When Banner Flashes', 'Early Input Buffers', '+80 Bonus per Turn'] },
+        { scene: 'powers', kicker: 'TUTORIAL · 6 OF 6', pill: '6 POWER-UPS & GLASS GATES', title: 'Sky Flight, Board & Gates',
+          body: 'Shatter <strong>DUTY / CONTROL</strong> stained-glass panes for <strong>+22% Calm</strong>. Catch <strong>Garuda Wings</strong> (sky flight), <strong>Hanuman Sneakers</strong> (mega jump), <strong>Surya Board</strong> (crash-proof), <strong>Tejas 2×</strong>, <strong>Magnet</strong>, and <strong>Shield</strong>.',
+          keys: ['Live HUD Timers', '10 Saved Themes', '50 Achievements'] }
+      ];
+
+      var GATE_PAIRS = [
+        { good: 'CONTROL', bad: 'OUTCOME', goodMsg: 'Focus on what is yours · +22%', badMsg: 'Outcome is not yours · -18%' },
+        { good: 'DUTY', bad: 'EGO', goodMsg: 'Dharma over pride · +22%', badMsg: 'Ego clouds judgment · -18%' },
+        { good: 'CALM', bad: 'CRAVING', goodMsg: 'Still like the ocean · +22%', badMsg: 'Chasing drains peace · -18%' },
+        { good: 'ACTION', bad: 'WORRY', goodMsg: 'Act now, release fear · +22%', badMsg: 'Imagined fear weighs · -18%' },
+        { good: 'WITNESS', bad: 'REACTION', goodMsg: 'See clearly, stay steady · +22%', badMsg: 'Reaction steals focus · -18%' }
+      ];
+
+      // ============================================================
+      // 4. PERSISTENCE (v3 with migration from v2/v1)
+      // ============================================================
+      var SAVE_KEY = 'ratha_save_v3';
+      var THEME_KEY = 'ratha_last_theme';
+      var TUT_KEY = 'ratha_tutorial_seen';
+
+      function safeGetItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function loadSave() {
+        var lastTheme = safeGetItem(THEME_KEY) || 'kurukshetra';
+        var base = {
+          bestScore: 0, bestDist: 0, totalOrbs: 0, totalRuns: 0, totalDist: 0,
+          totalTurns: 0, totalGatesGood: 0, totalNearMiss: 0, totalShatters: 0, totalSaves: 0,
+          bestMult: 1, maxSattvaHold: 0,
+          powerTypesUsed: [], themesTried: [lastTheme],
+          unlockedIds: ['t1'], achIds: [],
+          muted: false, themeId: lastTheme
+        };
+        try {
+          var raw = JSON.parse(safeGetItem(SAVE_KEY) || safeGetItem('ratha_save_v2') || safeGetItem('ratha_save_v1') || 'null');
+          if (raw && typeof raw === 'object') {
+            base.bestScore = Number(raw.bestScore) || 0;
+            base.bestDist = Number(raw.bestDist) || 0;
+            base.totalOrbs = Number(raw.totalOrbs) || 0;
+            base.totalRuns = Number(raw.totalRuns) || 0;
+            base.totalDist = Number(raw.totalDist) || 0;
+            base.totalTurns = Number(raw.totalTurns) || 0;
+            base.totalGatesGood = Number(raw.totalGatesGood) || 0;
+            base.totalNearMiss = Number(raw.totalNearMiss) || 0;
+            base.totalShatters = Number(raw.totalShatters) || 0;
+            base.totalSaves = Number(raw.totalSaves) || 0;
+            base.bestMult = Math.max(1, Number(raw.bestMult) || 1);
+            base.maxSattvaHold = Number(raw.maxSattvaHold) || 0;
+            base.powerTypesUsed = Array.isArray(raw.powerTypesUsed) ? raw.powerTypesUsed.slice() : [];
+            base.themesTried = Array.isArray(raw.themesTried) && raw.themesTried.length ? raw.themesTried.slice() : [raw.themeId || lastTheme];
+            base.achIds = Array.isArray(raw.achIds) ? raw.achIds.slice() : [];
+            base.muted = Boolean(raw.muted);
+            base.themeId = raw.themeId || lastTheme;
+          }
+        } catch (e) {}
+        return base;
+      }
+
+      var saveData = loadSave();
+      function persistSave() {
+        safeSetItem(SAVE_KEY, JSON.stringify(saveData));
+        safeSetItem(THEME_KEY, saveData.themeId);
+      }
+
+      function getMasteryPts(runs, orbs) { return (Number(runs) || 0) * 25 + (Number(orbs) || 0); }
+
+      function getSequentialUnlockedCount() {
+        var count = 0;
+        for (var i = 0; i < TEACHINGS.length; i++) {
+          if (saveData.unlockedIds.indexOf(TEACHINGS[i].id) !== -1) count++;
+          else break;
+        }
+        return Math.max(1, count);
+      }
+
+      function syncSequentialUnlocks() {
+        var pts = getMasteryPts(saveData.totalRuns, saveData.totalOrbs), newly = [];
+        for (var i = 0; i < TEACHINGS.length; i++) {
+          var t = TEACHINGS[i];
+          if (saveData.unlockedIds.indexOf(t.id) !== -1) continue;
+          if (pts >= t.reqPts) { saveData.unlockedIds.push(t.id); newly.push(t); }
+          else break;
+        }
+        if (newly.length) persistSave();
+        return newly;
+      }
+
+      (function normalizeUnlockOrder() {
+        var pts = getMasteryPts(saveData.totalRuns, saveData.totalOrbs), clean = [];
+        for (var i = 0; i < TEACHINGS.length; i++) {
+          if (i === 0 || pts >= TEACHINGS[i].reqPts) clean.push(TEACHINGS[i].id);
+          else break;
+        }
+        saveData.unlockedIds = clean;
+        persistSave();
+      })();
+
+      function getTheme(id) { return GITA_THEMES.find(function (t) { return t.id === id; }) || GITA_THEMES[0]; }
+      var activeTheme = getTheme(saveData.themeId);
+
+      function applyTheme(themeId, persist) {
+        activeTheme = getTheme(themeId);
+        var r = document.documentElement.style;
+        r.setProperty('--bg', activeTheme.bg);
+        r.setProperty('--panel', activeTheme.panel);
+        r.setProperty('--panel-hi', activeTheme.panelHi);
+        r.setProperty('--accent', activeTheme.accent);
+        r.setProperty('--accent-dark', activeTheme.accentDark);
+        r.setProperty('--accent-2', activeTheme.accent2);
+        r.setProperty('--on-accent', activeTheme.onAccent);
+        r.setProperty('--border', activeTheme.isLight ? 'rgba(2, 132, 199, 0.30)' : activeTheme.archEdge.replace(/0\.\d+/, '0.34'));
+        r.setProperty('--border-soft', activeTheme.isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.14)');
+        r.setProperty('--text', activeTheme.isLight ? '#0f172a' : '#f8fafc');
+        r.setProperty('--text-body', activeTheme.isLight ? '#1e293b' : '#dce4f0');
+        r.setProperty('--muted', activeTheme.isLight ? '#475569' : '#94a3b8');
+        r.setProperty('--overlay-bg', activeTheme.isLight ? 'rgba(224, 234, 245, 0.6)' : 'rgba(3, 5, 12, 0.6)');
+        r.setProperty('--chip-bg', activeTheme.isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.07)');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', activeTheme.bg);
+        document.getElementById('startThemeName').textContent = activeTheme.name;
+        document.querySelectorAll('#themeGrid .theme-tile').forEach(function (el) { el.classList.toggle('active', el.getAttribute('data-tid') === activeTheme.id); });
+        if (saveData.themesTried.indexOf(activeTheme.id) === -1) saveData.themesTried.push(activeTheme.id);
+        if (persist) { saveData.themeId = activeTheme.id; persistSave(); }
+      }
+
+      // ============================================================
+      // 5. WEB AUDIO SYNTH (Glass Shatter, Turns, Power-Ups, Trophies)
+      // ============================================================
+      var audioCtx = null, orbComboPitch = 0, lastOrbTime = 0, lastPingTime = 0;
+
+      function ensureAudio() {
+        if (saveData.muted) return null;
+        if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+        return audioCtx;
+      }
+      function playTone(freq, dur, type, vol, slideTo, delay) {
+        var ctx = ensureAudio(); if (!ctx) return;
+        var t0 = ctx.currentTime + (delay || 0), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+      function playNoiseBurst(dur, filterType, freq, Q, vol) {
+        var ctx = ensureAudio(); if (!ctx) return;
+        var now = ctx.currentTime, len = Math.floor(ctx.sampleRate * dur);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var filt = ctx.createBiquadFilter(); filt.type = filterType; filt.frequency.value = freq; filt.Q.value = Q || 1.2;
+        var g = ctx.createGain(); g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start(now);
+      }
+      var sfx = {
+        swap: function () { playNoiseBurst(0.085, 'bandpass', 740, 2.2, 0.06); },
+        turn: function () { playNoiseBurst(0.22, 'bandpass', 520, 1.5, 0.11); playTone(320, 0.24, 'triangle', 0.075, 580); },
+        jump: function (high) { playTone(high ? 280 : 220, high ? 0.28 : 0.18, 'triangle', high ? 0.1 : 0.08, high ? 760 : 490); },
+        land: function () { playNoiseBurst(0.07, 'lowpass', 320, 1.0, 0.07); },
+        slide: function () { playNoiseBurst(0.14, 'bandpass', 420, 1.8, 0.08); },
+        orb: function () {
+          var now = performance.now(); orbComboPitch = (now - lastOrbTime < 680) ? Math.min(7, orbComboPitch + 1) : 0; lastOrbTime = now;
+          var pent = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+          playTone(pent[orbComboPitch], 0.22, 'sine', 0.07); playTone(pent[orbComboPitch] * 2.01, 0.11, 'triangle', 0.024);
+        },
+        glassShatter: function (bright) {
+          playNoiseBurst(0.2, 'highpass', bright ? 2600 : 1500, 1.1, bright ? 0.15 : 0.19);
+          var base = bright ? [2340, 2890, 3420, 4120, 4780, 5620] : [1320, 1780, 2240, 2790, 3260];
+          for (var i = 0; i < base.length; i++) {
+            var f = base[i] * (0.95 + Math.random() * 0.12);
+            playTone(f, 0.12 + Math.random() * 0.18, 'sine', (bright ? 0.044 : 0.036) * (1 - i * 0.09), f * 0.96, i * 0.017);
+          }
+          if (bright) { playTone(523.25, 0.85, 'sine', 0.07, 0, 0.02); playTone(1046.5, 0.5, 'triangle', 0.032, 0, 0.03); }
+          else playTone(145, 0.26, 'sawtooth', 0.07, 88, 0);
+        },
+        shardPing: function () { var now = performance.now(); if (now - lastPingTime < 85) return; lastPingTime = now; playTone(3400 + Math.random() * 2200, 0.06, 'sine', 0.014); },
+        power: function () { playTone(659.25, 0.32, 'sine', 0.08); playTone(880.0, 0.36, 'sine', 0.07, 0, 0.055); playTone(1318.5, 0.44, 'triangle', 0.055, 0, 0.11); },
+        jetpack: function () { playNoiseBurst(0.32, 'bandpass', 1100, 0.8, 0.12); playTone(260, 0.42, 'sawtooth', 0.05, 880); playTone(520, 0.45, 'triangle', 0.06, 1320, 0.06); },
+        ach: function () { playTone(784, 0.22, 'sine', 0.08); playTone(987.77, 0.22, 'sine', 0.08, 0, 0.08); playTone(1174.66, 0.32, 'triangle', 0.085, 0, 0.16); playTone(1567.98, 0.46, 'sine', 0.075, 0, 0.24); },
+        bell: function () { playTone(440, 1.0, 'sine', 0.09); playTone(880, 0.65, 'sine', 0.04); playTone(1318.5, 0.42, 'sine', 0.02); },
+        nearMiss: function () { playTone(980, 0.14, 'sine', 0.035, 1320); },
+        crash: function () { sfx.glassShatter(false); playTone(115, 0.6, 'sawtooth', 0.11, 38); playTone(80, 0.7, 'sine', 0.12, 28); }
+      };
+
+      // ===== END OF PART 1 OF 2 (Reply "Part 2" to finish through </html>) =====
+      // ============================================================
+      // 6. CANVAS, RESIZE & 3D PERSPECTIVE
+      // ============================================================
+      var frame = document.getElementById('gameFrame');
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      var W = 400, H = 760, DPR = 1;
+      var CAM_D = 20, Z_MAX = 114;
+      var MIN_SCALE = CAM_D / (CAM_D + Z_MAX);
+
+      function resizeCanvas() {
+        var rect = frame.getBoundingClientRect();
+        W = Math.max(280, rect.width);
+        H = Math.max(460, rect.height);
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function getHorizonY() { return H * 0.285; }
+      function getPlayerBaseY() { return H * 0.835; }
+      function getMaxHalfW() { return Math.min(W * 0.485, 255); }
+
+      function project(laneFloat, z) {
+        var zClamped = Math.max(-3.5, Math.min(Z_MAX, z));
+        var scale = CAM_D / (CAM_D + zClamped);
+        var sNorm = (scale - MIN_SCALE) / (1 - MIN_SCALE);
+        var horizonY = getHorizonY(), baseY = getPlayerBaseY();
+        var y = horizonY + (baseY - horizonY) * sNorm;
+        var halfW = getMaxHalfW() * scale;
+        return { x: W * 0.5 + laneFloat * (halfW * 0.64), y: y, scale: scale, halfW: halfW, laneW: halfW * 0.62 };
+      }
+
+      function drawRoundRect(c, x, y, w, h, r) {
+        var rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath();
+      }
+
+      // ============================================================
+      // 7. GAME STATE, SHARDS, TURNS & POWER-UP TIMERS
+      // ============================================================
+      var state = {
+        mode: 'menu',
+        score: 0, dist: 0, orbs: 0,
+        speed: 31, sattva: 55, mult: 1,
+        targetLane: 0, playerX: 0, playerY: 0, vy: 0,
+        grounded: true, slideTimer: 0, pendingSlide: false,
+        // 6 Power-up states
+        magnetTimer: 0,
+        hasShield: false,
+        jetpackTimer: 0,
+        sneakersTimer: 0,
+        doubleTimer: 0,
+        hoverboardTimer: 0,
+        skyOrbSpawnTimer: 0,
+        // Run counters for achievements
+        runTurns: 0,
+        runGatesGood: 0,
+        sattvaHoldTimer: 0,
+        // Camera & hit-stop
+        invulnTimer: 0, slowMoTimer: 0, hitStopTimer: 0,
+        turnSweepTimer: 0, turnSweepDir: 0,
+        camZoom: 1, shake: 0, flashAlpha: 0, flashColor: '#ffffff',
+        scrollZ: 0, archScrollZ: 0,
+        nextSpawnZ: 40, nextGateDist: 185, nextTurnDist: 145,
+        lastReason: '', lastTeaching: TEACHINGS[0],
+        _prevOverlay: 'menu',
+        vaultFilter: 'all', achFilter: 'all', expandedVaultId: 't1',
+        tutStep: 0,
+        obstacles: [], turns: [], collectibles: [], shards: [], particles: [],
+        ripples: [], motes: [], petals: [], stars: [], spires: []
+      };
+
+      for (var si = 0; si < 56; si++) state.stars.push({ x: Math.random(), y: Math.random() * 0.28, r: 0.6 + Math.random() * 1.4, tw: Math.random() * Math.PI * 2 });
+      for (var mi = 0; mi < 20; mi++) state.motes.push({ x: Math.random(), y: Math.random() * 0.9, vy: 0.015 + Math.random() * 0.03, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2 });
+      for (var lp = 0; lp < 10; lp++) state.petals.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.025, vy: 0.035 + Math.random() * 0.035, rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.8, size: 5 + Math.random() * 5 });
+      var spireXs = [0.06, 0.14, 0.23, 0.77, 0.86, 0.94];
+      for (var spIdx = 0; spIdx < spireXs.length; spIdx++) state.spires.push({ x: spireXs[spIdx], h: 48 + Math.random() * 68, w: 18 + Math.random() * 16, bob: Math.random() * Math.PI * 2, floatOffset: (spIdx % 2 === 0 ? 12 : 4) });
+
+      function spawnRipple(x, y, maxR, color) {
+        state.ripples.push({ x: x, y: y, r: 8, maxR: maxR || 72, color: color, life: 0.42, maxLife: 0.42 });
+      }
+      function spawnGlassShatter(cx, cy, spreadW, spreadH, fillCol, edgeCol, count, floorY, energy) {
+        var e = energy || 1;
+        for (var i = 0; i < count; i++) {
+          var px = cx + (Math.random() - 0.5) * spreadW, py = cy + (Math.random() - 0.5) * spreadH;
+          var size = (8 + Math.random() * 18) * Math.min(1.25, 0.72 + e * 0.35);
+          var sides = Math.random() < 0.6 ? 3 : 4, pts = [];
+          for (var s = 0; s < sides; s++) { var a = (s / sides) * Math.PI * 2 + (Math.random() - 0.5) * 0.7, r = size * (0.45 + Math.random() * 0.75); pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r }); }
+          var outDir = (px - cx) / Math.max(12, spreadW * 0.5);
+          state.shards.push({
+            x: px, y: py, vx: outDir * (145 + Math.random() * 230) * e + (Math.random() - 0.5) * 140, vy: (-100 - Math.random() * 250) * e,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 14, flipPhase: Math.random() * Math.PI * 2,
+            pts: pts, fill: fillCol, edge: edgeCol, floorY: floorY + 12 + Math.random() * 58, bounces: 0,
+            life: 1.05 + Math.random() * 0.55, maxLife: 1.6
+          });
+        }
+        for (var j = 0; j < Math.round(count * 0.45); j++) {
+          var ang = Math.random() * Math.PI * 2, spd = (65 + Math.random() * 200) * e;
+          state.particles.push({ x: cx + (Math.random() - 0.5) * spreadW * 0.7, y: cy + (Math.random() - 0.5) * spreadH * 0.7, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45, life: 0.35 + Math.random() * 0.3, maxLife: 0.65, r: 1.5 + Math.random() * 3, color: edgeCol });
+        }
+      }
+      function spawnBurst(x, y, color, count, speed) {
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * Math.PI * 2, spd = (0.35 + Math.random() * 0.85) * (speed || 120);
+          state.particles.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30, life: 0.4 + Math.random() * 0.3, maxLife: 0.7, r: 2 + Math.random() * 3, color: color });
+        }
+      }
+
+      // ============================================================
+      // 8. 50 ACHIEVEMENTS EVALUATOR & LIVE POPUP QUEUE
+      // ============================================================
+      var achQueue = [], achToastShowing = false, sessionNewAchs = [];
+
+      function getAchProgress(id) {
+        var r = saveData.totalRuns;
+        var runDist = Math.floor(state.dist), bestD = Math.max(saveData.bestDist, runDist), totD = saveData.totalDist + runDist;
+        var runSc = Math.floor(state.score), bestS = Math.max(saveData.bestScore, runSc);
+        var runO = state.orbs, bestO = Math.max(saveData.bestRunOrbs || 0, runO), totO = saveData.totalOrbs + runO;
+        var totT = saveData.totalTurns, bestT = Math.max(saveData.bestRunTurns || 0, state.runTurns);
+        var totG = saveData.totalGatesGood, bestG = Math.max(saveData.bestRunGates || 0, state.runGatesGood);
+        var peakSat = Math.max(saveData.peakSattva || 55, Math.round(state.sattva));
+        var maxHold = Math.max(saveData.maxSattvaHold || 0, Math.floor(state.sattvaHoldTimer));
+        var nm = saveData.totalNearMiss, sh = saveData.totalShatters, sv = saveData.totalSaves;
+        var pw = saveData.powerTypesUsed, bm = Math.max(saveData.bestMult || 1, state.mult);
+        var th = saveData.themesTried.length, ch = getSequentialUnlockedCount();
+
+        var map = {
+          a01: [r, 1], a02: [r, 3], a03: [r, 5], a04: [r, 10], a05: [r, 20], a06: [r, 35],
+          a07: [bestD, 100], a08: [bestD, 250], a09: [bestD, 500], a10: [bestD, 800], a11: [bestD, 1200], a12: [bestD, 2000],
+          a13: [totD, 2500], a14: [totD, 10000],
+          a15: [bestS, 500], a16: [bestS, 1500], a17: [bestS, 3500], a18: [bestS, 7500], a19: [bestS, 15000],
+          a20: [bestO, 10], a21: [bestO, 30], a22: [bestO, 60], a23: [bestO, 100],
+          a24: [totO, 100], a25: [totO, 500], a26: [totO, 1000],
+          a27: [totT, 1], a28: [totT, 10], a29: [totT, 30], a30: [bestT, 5],
+          a31: [totG, 1], a32: [totG, 10], a33: [totG, 25], a34: [bestG, 3],
+          a35: [peakSat, 90], a36: [maxHold, 15], a37: [nm, 1], a38: [nm, 15], a39: [sh, 10],
+          a40: [pw.indexOf('jetpack') !== -1 ? 1 : 0, 1],
+          a41: [pw.indexOf('sneakers') !== -1 ? 1 : 0, 1],
+          a42: [pw.indexOf('double') !== -1 ? 1 : 0, 1],
+          a43: [pw.indexOf('hoverboard') !== -1 ? 1 : 0, 1],
+          a44: [pw.indexOf('magnet') !== -1 ? 1 : 0, 1],
+          a45: [pw.indexOf('shield') !== -1 ? 1 : 0, 1],
+          a46: [pw.length, 6], a47: [bm, 8], a48: [sv, 3], a49: [th, 5], a50: [ch, 18]
+        };
+        var pair = map[id] || [0, 1];
+        var done = saveData.achIds.indexOf(id) !== -1 || pair[0] >= pair[1];
+        return { cur: Math.min(pair[1], pair[0]), max: pair[1], done: done };
+      }
+
+      function pumpAchToast() {
+        if (achToastShowing || !achQueue.length) return;
+        achToastShowing = true;
+        var a = achQueue.shift();
+        var el = document.getElementById('achToast');
+        document.getElementById('achToastIco').textContent = a.icon;
+        document.getElementById('achToastName').textContent = a.title + ' — ' + a.desc;
+        el.classList.add('show');
+        sfx.ach();
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () { achToastShowing = false; pumpAchToast(); }, 280);
+        }, 2350);
+      }
+
+      function evaluateAchievements(silent) {
+        var unlockedAny = false;
+        for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+          var a = ACHIEVEMENTS[i];
+          if (saveData.achIds.indexOf(a.id) !== -1) continue;
+          if (getAchProgress(a.id).done) {
+            saveData.achIds.push(a.id);
+            unlockedAny = true;
+            sessionNewAchs.push(a);
+            if (!silent) { achQueue.push(a); pumpAchToast(); }
+          }
+        }
+        if (unlockedAny) {
+          persistSave();
+          document.getElementById('startAchCount').textContent = saveData.achIds.length + '/50';
+        }
+      }
+      evaluateAchievements(true);
+
+      // ============================================================
+      // 9. UI HELPERS, VAULT, ACHIEVEMENTS & TUTORIAL RENDERERS
+      // ============================================================
+      var hud = document.getElementById('hud');
+      var pwBarsEl = document.getElementById('pwBars');
+      var turnBannerEl = document.getElementById('turnBanner');
+      var mantraEl = document.getElementById('mantraToast');
+      var mantraTimer = null;
+
+      function showMantra(msg, kind) {
+        mantraEl.textContent = msg;
+        mantraEl.className = 'mantra-toast show' + (kind ? (' ' + kind) : '');
+        clearTimeout(mantraTimer);
+        mantraTimer = setTimeout(function () { mantraEl.classList.remove('show'); }, 2200);
+      }
+
+      function renderTeachingHtml(t) {
+        var stepsHtml = t.steps.map(function (st) { return '<li>' + st + '</li>'; }).join('');
+        return '<div class="teach-tag">Chapter ' + t.ch + ' · ' + t.sanskrit + '</div>' +
+          '<div class="teach-theme">' + t.theme + '</div>' +
+          '<div class="teach-line">“' + t.gita + '”<span class="teach-src">— ' + t.gitaRef + '</span></div>' +
+          '<div class="teach-line">“' + t.stoic + '”<span class="teach-src">— ' + t.stoicRef + '</span></div>' +
+          '<div class="teach-sec"><div class="teach-sec-title">In Real Life</div>' + t.realLife + '</div>' +
+          '<div class="teach-sec"><div class="teach-sec-title">3 Practical Steps Today</div><ol class="teach-steps">' + stepsHtml + '</ol>' +
+          '<div class="teach-q">Reflect: ' + t.question + '</div></div>';
+      }
+
+      function showOverlay(id) {
+        ['tutorialOverlay', 'startOverlay', 'pauseOverlay', 'overOverlay', 'vaultOverlay', 'achOverlay', 'themesOverlay'].forEach(function (oid) {
+          document.getElementById(oid).classList.toggle('show', oid === id);
+        });
+      }
+
+      function getNextLockedTeaching() {
+        for (var i = 0; i < TEACHINGS.length; i++) if (saveData.unlockedIds.indexOf(TEACHINGS[i].id) === -1) return TEACHINGS[i];
+        return null;
+      }
+
+      function refreshProgressBars() {
+        var pts = getMasteryPts(saveData.totalRuns, saveData.totalOrbs);
+        var nextT = getNextLockedTeaching();
+        if (nextT) {
+          var idx = TEACHINGS.indexOf(nextT);
+          var prevReq = idx > 0 ? TEACHINGS[idx - 1].reqPts : 0;
+          var pct = Math.max(0, Math.min(100, ((pts - prevReq) / Math.max(1, nextT.reqPts - prevReq)) * 100));
+          document.getElementById('startNextLbl').textContent = 'Next: Ch. ' + nextT.ch + ' · ' + nextT.theme;
+          document.getElementById('startMasteryPts').textContent = pts + ' / ' + nextT.reqPts + ' pts';
+          document.getElementById('startProgFill').style.width = pct.toFixed(1) + '%';
+          document.getElementById('overNextLbl').textContent = 'Next: Ch. ' + nextT.ch + ' (' + (nextT.reqPts - pts) + ' pts left)';
+          document.getElementById('overMasteryPts').textContent = pts + ' / ' + nextT.reqPts;
+          document.getElementById('overProgFill').style.width = pct.toFixed(1) + '%';
+        } else {
+          document.getElementById('startNextLbl').textContent = 'All 18 Chapters Mastered!';
+          document.getElementById('startMasteryPts').textContent = pts + ' pts ✓';
+          document.getElementById('startProgFill').style.width = '100%';
+          document.getElementById('overNextLbl').textContent = 'All 18 Chapters Unlocked!';
+          document.getElementById('overMasteryPts').textContent = pts + ' pts';
+          document.getElementById('overProgFill').style.width = '100%';
+        }
+        document.getElementById('startTotalOrbs').textContent = saveData.totalOrbs.toLocaleString();
+      }
+
+      function refreshMenuStats() {
+        document.getElementById('startBestScore').textContent = saveData.bestScore.toLocaleString();
+        document.getElementById('startRuns').textContent = saveData.totalRuns;
+        document.getElementById('startVaultCount').textContent = getSequentialUnlockedCount() + '/18';
+        document.getElementById('startAchCount').textContent = saveData.achIds.length + '/50';
+        refreshProgressBars();
+        syncMuteUI();
+      }
+
+      function syncMuteUI() {
+        document.getElementById('muteBtn').textContent = saveData.muted ? '✕' : '♪';
+        document.getElementById('startMuteBtn').textContent = saveData.muted ? '✕' : '♪';
+      }
+
+      function updateHUD() {
+        document.getElementById('hudScore').textContent = Math.floor(state.score).toLocaleString();
+        document.getElementById('hudDist').textContent = Math.floor(state.dist) + 'm';
+        document.getElementById('hudOrbs').textContent = state.orbs;
+        var mEl = document.getElementById('hudMult');
+        mEl.textContent = state.mult + '×';
+        mEl.classList.toggle('boosted', state.doubleTimer > 0);
+
+        var sPct = Math.round(state.sattva);
+        var sLabel = state.jetpackTimer > 0 ? 'GARUDA FLIGHT' : (sPct >= 80 ? 'STHITAPRAJNA' : (sPct >= 45 ? 'EQUANIMITY' : 'RESTLESS'));
+        document.getElementById('sattvaLabel').textContent = sLabel + ' · ' + sPct + '%';
+        document.getElementById('sattvaFill').style.width = sPct + '%';
+
+        // Subway Surfers–style active power-up countdown bars
+        var activeList = [];
+        if (state.jetpackTimer > 0) activeList.push({ meta: POWER_META.jetpack, rem: state.jetpackTimer });
+        if (state.hoverboardTimer > 0) activeList.push({ meta: POWER_META.hoverboard, rem: state.hoverboardTimer });
+        if (state.sneakersTimer > 0) activeList.push({ meta: POWER_META.sneakers, rem: state.sneakersTimer });
+        if (state.doubleTimer > 0) activeList.push({ meta: POWER_META.double, rem: state.doubleTimer });
+        if (state.magnetTimer > 0) activeList.push({ meta: POWER_META.magnet, rem: state.magnetTimer });
+        if (state.hasShield) activeList.push({ meta: POWER_META.shield, rem: -1 });
+
+        if (!activeList.length) {
+          pwBarsEl.classList.remove('visible');
+          pwBarsEl.innerHTML = '';
+        } else {
+          pwBarsEl.classList.add('visible');
+          pwBarsEl.innerHTML = activeList.map(function (it) {
+            var pct = it.rem < 0 ? 100 : Math.max(4, Math.min(100, (it.rem / it.meta.dur) * 100));
+            var secTxt = it.rem < 0 ? '1 HIT' : (Math.ceil(it.rem) + 's');
+            return '<div class="pw-bar">' +
+              '<div class="pw-bar-ico" style="background:' + it.meta.color + ';">' + it.meta.icon + '</div>' +
+              '<div class="pw-bar-meta"><div class="pw-bar-name"><span>' + it.meta.name + '</span><span>' + secTxt + '</span></div>' +
+              '<div class="pw-bar-track"><div class="pw-bar-fill" style="width:' + pct.toFixed(0) + '%;background:' + it.meta.color + ';"></div></div></div></div>';
+          }).join('');
+        }
+      }
+
+      function renderThemeGrid() {
+        document.getElementById('themeGrid').innerHTML = GITA_THEMES.map(function (t) {
+          var bgPreview = 'linear-gradient(145deg, rgb(' + t.skyHigh[1].join(',') + '), ' + t.bg + ')';
+          return '<button type="button" class="theme-tile' + (t.id === activeTheme.id ? ' active' : '') + '" data-tid="' + t.id + '">' +
+            '<span class="theme-orb" style="background:' + bgPreview + ';"><span class="theme-orb-gem" style="background:' + t.accent + ';"></span></span>' +
+            '<span class="theme-meta"><div class="theme-name">' + t.name + '</div><div class="theme-desc">' + t.desc + '</div></span></button>';
+        }).join('');
+      }
+
+      // Tutorial Renderer (Includes Step 5: 90° Turns)
+      var tutCanvas = document.getElementById('tutCanvas'), tctx = tutCanvas.getContext('2d');
+      function renderTutorialStep() {
+        var step = TUTORIAL_STEPS[state.tutStep] || TUTORIAL_STEPS[0];
+        document.getElementById('tutStepLbl').textContent = step.kicker;
+        document.getElementById('tutGesturePill').textContent = step.pill;
+        document.getElementById('tutTitle').textContent = step.title;
+        document.getElementById('tutBody').innerHTML = step.body;
+        document.getElementById('tutKeyRow').innerHTML = step.keys.map(function (k) { return '<span class="tut-key-badge">' + k + '</span>'; }).join('');
+        document.getElementById('tutDots').innerHTML = TUTORIAL_STEPS.map(function (_, i) { return '<span class="tut-dot' + (i === state.tutStep ? ' active' : '') + '"></span>'; }).join('');
+        document.getElementById('tutBackBtn').style.display = state.tutStep > 0 ? 'inline-block' : 'none';
+        document.getElementById('tutSkipBotBtn').style.display = state.tutStep < TUTORIAL_STEPS.length - 1 ? 'inline-block' : 'none';
+        document.getElementById('tutNextBtn').textContent = state.tutStep === TUTORIAL_STEPS.length - 1 ? 'Play Now →' : 'Next →';
+      }
+      function openTutorial(fromScreen) { state._prevOverlay = fromScreen || 'menu'; state.mode = 'tutorial'; state.tutStep = 0; renderTutorialStep(); showOverlay('tutorialOverlay'); }
+      function finishTutorial(startNow) {
+        safeSetItem(TUT_KEY, '1');
+        if (startNow) resetRun();
+        else { state.mode = (state._prevOverlay === 'pause') ? 'pause' : 'menu'; refreshMenuStats(); showOverlay(state.mode === 'pause' ? 'pauseOverlay' : 'startOverlay'); }
+      }
+      function drawTutorialPreview(tNow) {
+        var rect = tutCanvas.getBoundingClientRect();
+        var tw = Math.max(200, Math.round(rect.width)), th = Math.max(120, Math.round(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (tutCanvas.width !== tw * dpr || tutCanvas.height !== th * dpr) { tutCanvas.width = tw * dpr; tutCanvas.height = th * dpr; }
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var bgG = tctx.createLinearGradient(0, 0, 0, th);
+        bgG.addColorStop(0, rgbStr(activeTheme.skyHigh[1])); bgG.addColorStop(0.55, rgbStr(activeTheme.fogRgb, 0.85)); bgG.addColorStop(1, activeTheme.roadBot);
+        tctx.fillStyle = bgG; tctx.fillRect(0, 0, tw, th);
+
+        var hy = th * 0.44, fy = th * 0.86, cx = tw * 0.5, phase = (Math.sin(tNow * 2.2) + 1) * 0.5;
+        tctx.fillStyle = activeTheme.roadTop;
+        tctx.beginPath(); tctx.moveTo(tw * 0.34, hy); tctx.lineTo(tw * 0.66, hy); tctx.lineTo(tw * 0.94, fy + 30); tctx.lineTo(tw * 0.06, fy + 30); tctx.closePath(); tctx.fill();
+        tctx.strokeStyle = activeTheme.kerb; tctx.lineWidth = 2;
+        tctx.beginPath(); tctx.moveTo(tw * 0.34, hy); tctx.lineTo(tw * 0.06, fy + 30); tctx.moveTo(tw * 0.66, hy); tctx.lineTo(tw * 0.94, fy + 30); tctx.stroke();
+
+        function miniRunner(rx, ry, slide, lift) {
+          tctx.save(); tctx.translate(rx, ry - lift); tctx.fillStyle = activeTheme.scarf;
+          if (slide) { drawRoundRect(tctx, -18, -18, 36, 16, 7); tctx.fill(); tctx.fillStyle = activeTheme.accent; tctx.beginPath(); tctx.arc(0, -21, 8, 0, Math.PI * 2); tctx.fill(); }
+          else { drawRoundRect(tctx, -11, -40, 22, 26, 8); tctx.fill(); tctx.fillStyle = activeTheme.isLight ? '#1e293b' : '#fffbeb'; tctx.beginPath(); tctx.arc(0, -48, 8.5, 0, Math.PI * 2); tctx.fill(); tctx.fillStyle = activeTheme.accent2; tctx.beginPath(); tctx.ellipse(5, -59, 3.5, 7, 0.3, 0, Math.PI * 2); tctx.fill(); }
+          tctx.restore();
+        }
+
+        var step = TUTORIAL_STEPS[state.tutStep] || TUTORIAL_STEPS[0];
+        if (step.scene === 'welcome') {
+          miniRunner(cx + Math.sin(tNow * 1.6) * 44, fy, false, 0);
+        } else if (step.scene === 'moha') {
+          var ox = cx - 22, oh = 94, ow = 44, oy = fy - 18;
+          tctx.fillStyle = activeTheme.monoFill[0]; tctx.beginPath(); tctx.moveTo(ox, oy); tctx.lineTo(ox + 6, oy - oh + 10); tctx.lineTo(ox + ow * 0.5, oy - oh); tctx.lineTo(ox + ow - 6, oy - oh + 10); tctx.lineTo(ox + ow, oy); tctx.closePath(); tctx.fill();
+          tctx.strokeStyle = activeTheme.monoEdge; tctx.lineWidth = 2; tctx.stroke();
+          miniRunner(Math.sin(tNow * 2.0) >= 0 ? cx + 68 : cx - 68, fy, false, 0);
+        } else if (step.scene === 'krodha') {
+          var bw = 96, bh = 38, by = fy - 14;
+          tctx.fillStyle = activeTheme.lowFill[1]; tctx.beginPath(); tctx.moveTo(cx - bw * 0.5, by); tctx.lineTo(cx - bw * 0.3, by - bh); tctx.lineTo(cx, by - bh * 0.65); tctx.lineTo(cx + bw * 0.3, by - bh); tctx.lineTo(cx + bw * 0.5, by); tctx.closePath(); tctx.fill();
+          miniRunner(cx, fy, false, Math.abs(Math.sin(tNow * 2.4)) * 58);
+        } else if (step.scene === 'maya') {
+          var mw = 114, my = fy - 102, mh = 62;
+          tctx.fillStyle = activeTheme.highFill[0]; drawRoundRect(tctx, cx - mw * 0.54, my, mw * 1.08, mh, 5); tctx.fill();
+          tctx.fillStyle = '#fde047'; tctx.fillRect(cx - mw * 0.54, my + mh - 5, mw * 1.08, 5);
+          miniRunner(cx, fy, true, 0);
+        } else if (step.scene === 'turn') {
+          // 90° Right Turn Junction Preview
+          tctx.fillStyle = activeTheme.roadTop;
+          tctx.fillRect(tw * 0.5, hy, tw * 0.5, fy - hy);
+          tctx.fillStyle = activeTheme.monoFill[1]; tctx.strokeStyle = activeTheme.accent; tctx.lineWidth = 2;
+          tctx.fillRect(tw * 0.28, hy - 36, tw * 0.44, 38); tctx.strokeRect(tw * 0.28, hy - 36, tw * 0.44, 38);
+          tctx.fillStyle = activeTheme.accent; tctx.font = '900 13px sans-serif'; tctx.textAlign = 'center';
+          tctx.fillText('▶ TURN RIGHT ▶', cx, hy - 14);
+          var turnT = (tNow * 0.9) % 1;
+          var rx = turnT < 0.55 ? cx : (cx + (turnT - 0.55) / 0.45 * 110);
+          var ry = turnT < 0.55 ? (fy - turnT / 0.55 * (fy - hy - 16)) : (hy + 16);
+          miniRunner(rx, ry, false, 0);
+        } else {
+          // Garuda Wings & Good Gate Preview
+          var gx = cx - 58, gy = fy - 96, gw = 76, gh = 86;
+          tctx.fillStyle = 'rgba(52,211,153,0.22)'; tctx.fillRect(gx - gw * 0.5, gy, gw, gh);
+          tctx.strokeStyle = activeTheme.goodGlass; tctx.lineWidth = 2.4; tctx.strokeRect(gx - gw * 0.5, gy, gw, gh);
+          tctx.fillStyle = '#fff'; tctx.font = '900 11px sans-serif'; tctx.textAlign = 'center'; tctx.fillText('DUTY ✓', gx, gy + 44);
+          // Flying runner with Garuda wings on right
+          var fx = cx + 62, flyY = fy - 38 - Math.sin(tNow * 4) * 8;
+          tctx.fillStyle = '#38bdf8';
+          tctx.beginPath(); tctx.ellipse(fx - 18, flyY - 34, 16, 6, -0.35 + Math.sin(tNow * 14) * 0.25, 0, Math.PI * 2); tctx.fill();
+          tctx.beginPath(); tctx.ellipse(fx + 18, flyY - 34, 16, 6, 0.35 - Math.sin(tNow * 14) * 0.25, 0, Math.PI * 2); tctx.fill();
+          miniRunner(fx, flyY, false, 0);
+        }
+      }
+
+      // ============================================================
+      // 10. RUN CONTROL, VAULT & ACHIEVEMENTS SCREENS
+      // ============================================================
+      function resetRun() {
+        state.mode = 'play';
+        state.score = 0; state.dist = 0; state.orbs = 0;
+        state.speed = 31; state.sattva = 55; state.mult = 1;
+        state.targetLane = 0; state.playerX = 0; state.playerY = 0; state.vy = 0;
+        state.grounded = true; state.slideTimer = 0; state.pendingSlide = false;
+        state.magnetTimer = 0; state.hasShield = false;
+        state.jetpackTimer = 0; state.sneakersTimer = 0; state.doubleTimer = 0; state.hoverboardTimer = 0;
+        state.skyOrbSpawnTimer = 0;
+        state.runTurns = 0; state.runGatesGood = 0; state.sattvaHoldTimer = 0;
+        state.invulnTimer = 0; state.slowMoTimer = 0; state.hitStopTimer = 0;
+        state.turnSweepTimer = 0; state.turnSweepDir = 0;
+        state.camZoom = 1; state.shake = 0; state.flashAlpha = 0;
+        state.nextSpawnZ = 40; state.nextGateDist = 185; state.nextTurnDist = 140;
+        state.obstacles = []; state.turns = []; state.collectibles = []; state.shards = []; state.particles = []; state.ripples = [];
+        sessionNewAchs = [];
+        turnBannerEl.classList.remove('show');
+        ensureAudio(); sfx.bell();
+        showOverlay(null); hud.classList.add('visible');
+        showMantra('Shatter illusion · Take 90° turns cleanly', 'good');
+        updateHUD();
+      }
+
+      function pauseGame() {
+        if (state.mode !== 'play') return;
+        state.mode = 'pause';
+        turnBannerEl.classList.remove('show');
+        var uIds = saveData.unlockedIds, tid = uIds[Math.floor(Math.random() * uIds.length)] || 't1';
+        var t = TEACHINGS.find(function (x) { return x.id === tid; }) || TEACHINGS[0];
+        document.getElementById('pauseTeaching').innerHTML = renderTeachingHtml(t);
+        showOverlay('pauseOverlay');
+      }
+      function resumeGame() { if (state.mode !== 'pause') return; state.mode = 'play'; lastTs = performance.now(); showOverlay(null); }
+
+      function triggerGameOver(reasonLabel) {
+        state.mode = 'over'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show');
+        sfx.crash();
+
+        var finalScore = Math.floor(state.score), finalDist = Math.floor(state.dist);
+        var isNewBest = finalScore > saveData.bestScore;
+        if (finalScore > saveData.bestScore) saveData.bestScore = finalScore;
+        if (finalDist > saveData.bestDist) saveData.bestDist = finalDist;
+        saveData.bestRunOrbs = Math.max(saveData.bestRunOrbs || 0, state.orbs);
+        saveData.bestRunTurns = Math.max(saveData.bestRunTurns || 0, state.runTurns);
+        saveData.bestRunGates = Math.max(saveData.bestRunGates || 0, state.runGatesGood);
+        saveData.totalDist += finalDist;
+        saveData.totalOrbs += state.orbs;
+        saveData.totalRuns += 1;
+        persistSave();
+
+        var newlyUnlocked = syncSequentialUnlocks();
+        evaluateAchievements(true);
+
+        var banner = document.getElementById('overUnlockedBanner'), chosen;
+        if (newlyUnlocked.length) {
+          chosen = newlyUnlocked[newlyUnlocked.length - 1]; state.expandedVaultId = chosen.id;
+          banner.textContent = '✨ Unlocked ' + newlyUnlocked.map(function (t) { return 'Ch. ' + t.ch; }).join(', ') + ' — ' + chosen.theme;
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+          var unlockedList = TEACHINGS.filter(function (t) { return saveData.unlockedIds.indexOf(t.id) !== -1; });
+          chosen = unlockedList[(saveData.totalRuns - 1) % unlockedList.length] || TEACHINGS[0];
+        }
+        state.lastTeaching = chosen;
+
+        var achBanner = document.getElementById('overAchBanner');
+        if (sessionNewAchs.length) {
+          achBanner.textContent = '🏆 ' + sessionNewAchs.length + ' Trophy Unlocked: ' + sessionNewAchs.map(function (a) { return a.title; }).join(', ');
+          achBanner.classList.add('show');
+        } else achBanner.classList.remove('show');
+
+        document.getElementById('overReason').textContent = reasonLabel || 'Crystal Barrier Struck';
+        document.getElementById('overScore').textContent = finalScore.toLocaleString();
+        document.getElementById('overDist').textContent = finalDist + 'm';
+        document.getElementById('overOrbs').textContent = state.orbs;
+        document.getElementById('newBestBadge').classList.toggle('show', isNewBest);
+        document.getElementById('overTeaching').innerHTML = renderTeachingHtml(chosen);
+
+        refreshMenuStats(); showOverlay('overOverlay');
+      }
+
+      function renderVaultList() {
+        var pts = getMasteryPts(saveData.totalRuns, saveData.totalOrbs), uCount = getSequentialUnlockedCount();
+        document.getElementById('vaultSubtitle').textContent = uCount + ' of 18 Gita × Stoic chapters unlocked';
+        document.getElementById('vaultMasteryVal').textContent = pts + ' / ' + MAX_MASTERY_PTS + ' pts';
+        document.getElementById('vaultProgFill').style.width = Math.min(100, (pts / MAX_MASTERY_PTS) * 100).toFixed(1) + '%';
+        document.getElementById('vaultRunsVal').textContent = saveData.totalRuns;
+        document.getElementById('vaultOrbsVal').textContent = saveData.totalOrbs;
+
+        document.querySelectorAll('#vaultFilterRow .filter-chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-vf') === state.vaultFilter); });
+
+        var firstLockedIdx = -1;
+        for (var k = 0; k < TEACHINGS.length; k++) if (saveData.unlockedIds.indexOf(TEACHINGS[k].id) === -1) { firstLockedIdx = k; break; }
+
+        var html = TEACHINGS.map(function (t, idx) {
+          var ok = saveData.unlockedIds.indexOf(t.id) !== -1;
+          if (state.vaultFilter === 'unlocked' && !ok) return '';
+          if (state.vaultFilter === 'locked' && ok) return '';
+          if (!ok) {
+            var isNext = idx === firstLockedIdx, rem = Math.max(0, t.reqPts - pts);
+            return '<div class="vault-item ' + (isNext ? 'next-up' : 'locked') + '">' +
+              '<div class="vault-item-head"><div><span class="vault-ch-tag">Chapter ' + t.ch + ' · ' + t.sanskrit + '</span>' + (isNext ? 'Next Unlock · ' + t.theme : 'Locked Chapter') + '</div><span>◆ ' + t.reqPts + '</span></div>' +
+              '<div class="vault-item-body">' + (isNext ? ('Need <strong>' + rem + ' more pts</strong> (runs ×25 + orbs) to unlock next.') : ('Unlocks in order at <strong>' + t.reqPts + ' mastery pts</strong>.')) + '</div></div>';
+          }
+          var isExp = state.expandedVaultId === t.id;
+          var stepsHtml = t.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+          return '<div class="vault-item' + (isExp ? ' expanded' : '') + '" data-vid="' + t.id + '">' +
+            '<div class="vault-item-head js-vault-toggle" data-vid="' + t.id + '"><div><span class="vault-ch-tag">Chapter ' + t.ch + ' · ' + t.sanskrit + '</span>' + t.theme + '</div><span>' + (isExp ? '▾' : '▸') + '</span></div>' +
+            '<div class="vault-item-body"><strong>' + t.gitaRef + ':</strong> ' + t.gita + '<br/><strong>' + t.stoicRef + ':</strong> ' + t.stoic + '</div>' +
+            '<div class="vault-playbook">' +
+              '<div class="teach-sec"><div class="teach-sec-title">Real-Life Situation</div>' + t.realLife + '</div>' +
+              '<div class="teach-sec"><div class="teach-sec-title">3 Practical Steps Today</div><ol class="teach-steps">' + stepsHtml + '</ol>' +
+              '<div class="teach-q">Self-Check: ' + t.question + '</div></div>' +
+            '</div>' +
+            '<div class="vault-item-foot"><button type="button" class="mini-chip ghost js-vault-toggle" data-vid="' + t.id + '">' + (isExp ? 'Hide Playbook' : 'Read Real-Life Playbook') + '</button><button type="button" class="mini-chip js-vault-card" data-tidx="' + idx + '">Save 9:16 Card</button></div></div>';
+        }).join('');
+        document.getElementById('vaultList').innerHTML = html || '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.78rem;">No chapters match this filter.</div>';
+      }
+
+      function renderAchievementsList() {
+        evaluateAchievements(true);
+        var doneCount = saveData.achIds.length;
+        var pct = Math.round((doneCount / ACHIEVEMENTS.length) * 100);
+        document.getElementById('achSubtitle').textContent = doneCount + ' of ' + ACHIEVEMENTS.length + ' trophies earned';
+        document.getElementById('achProgText').textContent = doneCount + ' / ' + ACHIEVEMENTS.length + ' (' + pct + '%)';
+        document.getElementById('achProgFill').style.width = pct + '%';
+
+        document.querySelectorAll('#achFilterRow .filter-chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-af') === state.achFilter); });
+
+        var html = ACHIEVEMENTS.map(function (a, idx) {
+          var pr = getAchProgress(a.id);
+          if (state.achFilter === 'unlocked' && !pr.done) return '';
+          if (state.achFilter === 'locked' && pr.done) return '';
+          var progLine = pr.done ? 'Completed ✓' : (pr.max > 1 ? ('Progress: ' + pr.cur.toLocaleString() + ' / ' + pr.max.toLocaleString()) : 'Locked');
+          return '<div class="ach-item' + (pr.done ? ' done' : '') + '">' +
+            '<div class="ach-icon">' + a.icon + '</div>' +
+            '<div class="ach-meta"><div class="ach-head"><span class="ach-title">#' + (idx + 1) + ' · ' + a.title + '</span><span class="ach-cat">' + a.cat + '</span></div>' +
+            '<div class="ach-desc">' + a.desc + '</div><div class="ach-prog">' + progLine + '</div></div>' +
+            '<div class="ach-status">' + (pr.done ? '✓' : '·') + '</div></div>';
+        }).join('');
+        document.getElementById('achList').innerHTML = html || '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.78rem;">No trophies match this filter.</div>';
+      }
+
+      function openVault() { if (state.mode !== 'vault') state._prevOverlay = state.mode; state.mode = 'vault'; renderVaultList(); showOverlay('vaultOverlay'); }
+      function openAchievements() { if (state.mode !== 'ach') state._prevOverlay = state.mode; state.mode = 'ach'; renderAchievementsList(); showOverlay('achOverlay'); }
+      function openThemes() { if (state.mode !== 'themes') state._prevOverlay = state.mode; state.mode = 'themes'; renderThemeGrid(); showOverlay('themesOverlay'); }
+      function closeSubOverlay() {
+        var back = state._prevOverlay || 'menu'; state.mode = back;
+        if (back === 'over') showOverlay('overOverlay'); else if (back === 'pause') showOverlay('pauseOverlay');
+        else { refreshMenuStats(); showOverlay('startOverlay'); }
+      }
+
+      // ============================================================
+      // 11. INPUTS (90° TURN PRIORITY + LANE SWAP + JUMP + SLIDE)
+      // ============================================================
+      function tryHandleTurnInput(dir) {
+        for (var i = 0; i < state.turns.length; i++) {
+          var tr = state.turns[i];
+          if (tr.turned) continue;
+          // Active turn window OR early buffer window
+          if (tr.z <= 25 && tr.z >= -2.5) {
+            if (tr.dir === dir) {
+              if (tr.z <= 16.5) {
+                executeTurn(tr);
+              } else {
+                tr.queued = true;
+                showMantra('Turn queued!', 'good');
+              }
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function executeTurn(tr) {
+        if (tr.turned) return;
+        tr.turned = true;
+        state.turnSweepTimer = 0.34;
+        state.turnSweepDir = tr.dir;
+        state.runTurns++;
+        saveData.totalTurns++;
+        state.score += 80 * state.mult;
+        state.sattva = Math.min(100, state.sattva + 6);
+        state.flashColor = activeTheme.accent2;
+        state.flashAlpha = 0.16;
+        sfx.turn();
+        var p = project(state.playerX, 0);
+        spawnBurst(p.x, p.y - 36, activeTheme.accent2, 14, 145);
+        showMantra('90° Turn · +80', 'good');
+        evaluateAchievements(false);
+      }
+
+      function actLeft() {
+        if (state.mode !== 'play') return;
+        if (tryHandleTurnInput(-1)) return;
+        if (state.targetLane > -1) { state.targetLane--; sfx.swap(); }
+      }
+      function actRight() {
+        if (state.mode !== 'play') return;
+        if (tryHandleTurnInput(1)) return;
+        if (state.targetLane < 1) { state.targetLane++; sfx.swap(); }
+      }
+      function actJump() {
+        if (state.mode !== 'play' || state.jetpackTimer > 0) return;
+        if (state.grounded) {
+          state.grounded = false; state.slideTimer = 0; state.pendingSlide = false;
+          var superJump = state.sneakersTimer > 0;
+          state.vy = superJump ? 15.2 : 10.6;
+          sfx.jump(superJump);
+          var p = project(state.playerX, 0);
+          spawnRipple(p.x, p.y + 4, superJump ? 86 : 52, superJump ? '#4ade80' : activeTheme.accent2);
+          if (superJump) spawnBurst(p.x, p.y - 6, '#4ade80', 10, 110);
+        }
+      }
+      function actSlide() {
+        if (state.mode !== 'play' || state.jetpackTimer > 0) return;
+        if (!state.grounded) { state.vy = -30; state.pendingSlide = true; sfx.slide(); }
+        else {
+          state.slideTimer = 0.78; sfx.slide();
+          var p = project(state.playerX, 0);
+          spawnRipple(p.x, p.y + 4, 48, activeTheme.accent);
+        }
+      }
+
+      var tx = 0, ty = 0, tActive = false, tSwiped = false;
+      canvas.addEventListener('touchstart', function (e) { if (state.mode !== 'play') return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tActive = true; tSwiped = false; ensureAudio(); }, { passive: true });
+      canvas.addEventListener('touchmove', function (e) {
+        if (!tActive || tSwiped || state.mode !== 'play') return; e.preventDefault();
+        var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+        if (Math.abs(dx) > 25 || Math.abs(dy) > 25) { tSwiped = true; if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0) actRight(); else actLeft(); } else { if (dy < 0) actJump(); else actSlide(); } }
+      }, { passive: false });
+      canvas.addEventListener('touchend', function () { tActive = false; tSwiped = false; }, { passive: true });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'm' || e.key === 'M') { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); return; }
+        if (state.mode === 'tutorial') {
+          if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutNextBtn').click(); }
+          else if (e.key === 'ArrowLeft') { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); } }
+          else if (e.key === 'Escape') finishTutorial(false);
+          return;
+        }
+        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+          if (state.mode === 'play') pauseGame(); else if (state.mode === 'pause') resumeGame();
+          else if (state.mode === 'vault' || state.mode === 'ach' || state.mode === 'themes') closeSubOverlay();
+          return;
+        }
+        if ((state.mode === 'menu' || state.mode === 'over') && (e.key === 'Enter' || e.code === 'Space')) { e.preventDefault(); resetRun(); return; }
+        if (state.mode !== 'play') return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); actLeft(); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); actRight(); }
+        else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') { e.preventDefault(); actJump(); }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); actSlide(); }
+      });
+
+      document.getElementById('tutSkipTopBtn').addEventListener('click', function () { finishTutorial(false); });
+      document.getElementById('tutSkipBotBtn').addEventListener('click', function () { finishTutorial(false); });
+      document.getElementById('tutBackBtn').addEventListener('click', function () { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); } });
+      document.getElementById('tutNextBtn').addEventListener('click', function () { if (state.tutStep < TUTORIAL_STEPS.length - 1) { state.tutStep++; renderTutorialStep(); } else finishTutorial(state._prevOverlay !== 'pause'); });
+      document.getElementById('openTutorialBtn').addEventListener('click', function () { openTutorial('menu'); });
+      document.getElementById('pauseTutBtn').addEventListener('click', function () { openTutorial('pause'); });
+
+      document.getElementById('startBtn').addEventListener('click', resetRun);
+      document.getElementById('retryBtn').addEventListener('click', resetRun);
+      document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+      document.getElementById('pauseRestartBtn').addEventListener('click', resetRun);
+      document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+      document.getElementById('pauseHomeBtn').addEventListener('click', function () { state.mode = 'menu'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); refreshMenuStats(); showOverlay('startOverlay'); });
+      document.getElementById('overHomeBtn').addEventListener('click', function () { state.mode = 'menu'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); refreshMenuStats(); showOverlay('startOverlay'); });
+      document.getElementById('muteBtn').addEventListener('click', function () { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); });
+      document.getElementById('startMuteBtn').addEventListener('click', function () { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); });
+      document.getElementById('openVaultBtn').addEventListener('click', openVault);
+      document.getElementById('overVaultBtn').addEventListener('click', openVault);
+      document.getElementById('closeVaultBtn').addEventListener('click', closeSubOverlay);
+      document.getElementById('openAchBtn').addEventListener('click', openAchievements);
+      document.getElementById('pauseAchBtn').addEventListener('click', openAchievements);
+      document.getElementById('overAchBtn').addEventListener('click', openAchievements);
+      document.getElementById('closeAchBtn').addEventListener('click', closeSubOverlay);
+      document.getElementById('openThemesBtn').addEventListener('click', openThemes);
+      document.getElementById('pauseThemesBtn').addEventListener('click', openThemes);
+      document.getElementById('closeThemesBtn').addEventListener('click', closeSubOverlay);
+
+      document.getElementById('themeGrid').addEventListener('click', function (e) {
+        var tile = e.target.closest('.theme-tile'); if (!tile) return;
+        applyTheme(tile.getAttribute('data-tid'), true); evaluateAchievements(false); sfx.orb();
+      });
+      document.getElementById('vaultFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.vaultFilter = chip.getAttribute('data-vf'); renderVaultList(); } });
+      document.getElementById('achFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.achFilter = chip.getAttribute('data-af'); renderAchievementsList(); } });
+      document.getElementById('vaultList').addEventListener('click', function (e) {
+        var cardBtn = e.target.closest('.js-vault-card');
+        if (cardBtn) { var t = TEACHINGS[parseInt(cardBtn.getAttribute('data-tidx'), 10)]; if (t) exportShareCard(t); return; }
+        var tog = e.target.closest('.js-vault-toggle');
+        if (tog) { var vid = tog.getAttribute('data-vid'); state.expandedVaultId = (state.expandedVaultId === vid) ? '' : vid; renderVaultList(); }
+      });
+      document.getElementById('shareCardBtn').addEventListener('click', function () { exportShareCard(state.lastTeaching || TEACHINGS[0]); });
+
+      // ============================================================
+      // 12. SPAWNER (90° TURNS + 6 POWER-UPS + GLASS GATES + OBSTACLES)
+      // ============================================================
+      var POWER_POOL = ['jetpack', 'sneakers', 'hoverboard', 'double', 'magnet', 'shield'];
+
+      function spawnOrbLine(lane, startZ, count, spacing, yHeight) {
+        for (var i = 0; i < count; i++) state.collectibles.push({ lane: lane, z: startZ + i * spacing, y: yHeight || 0.48, type: 'orb', taken: false });
+      }
+      function pickPowerUpType() {
+        var pool = POWER_POOL.filter(function (p) { return !(p === 'shield' && state.hasShield) && !(p === 'jetpack' && state.jetpackTimer > 0); });
+        return pool[Math.floor(Math.random() * pool.length)] || 'double';
+      }
+
+      function spawnWave(zBase) {
+        // Temple Run–style 90° Turn Junction
+        if (state.dist >= state.nextTurnDist && state.jetpackTimer <= 0) {
+          state.nextTurnDist = state.dist + 175 + Math.random() * 85;
+          var dir = Math.random() < 0.5 ? -1 : 1;
+          state.turns.push({ z: zBase, dir: dir, turned: false, queued: false });
+          spawnOrbLine(0, zBase - 18, 4, 4.2, 0.48);
+          state.nextSpawnZ = zBase + 34;
+          return;
+        }
+
+        // Gita/Stoic Dichotomy Stained-Glass Gates
+        if (state.dist >= state.nextGateDist) {
+          state.nextGateDist = state.dist + 215 + Math.random() * 80;
+          var pair = GATE_PAIRS[Math.floor(Math.random() * GATE_PAIRS.length)];
+          var lanes = [-1, 0, 1];
+          for (var i = lanes.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = lanes[i]; lanes[i] = lanes[j]; lanes[j] = tmp; }
+          state.obstacles.push({ lane: lanes[0], z: zBase, type: 'gate_good', label: pair.good, msg: pair.goodMsg, passed: false, shattered: false });
+          state.obstacles.push({ lane: lanes[1], z: zBase, type: 'gate_bad', label: pair.bad, msg: pair.badMsg, passed: false, shattered: false });
+          state.obstacles.push({ lane: lanes[2], z: zBase, type: 'monolith', nearMissed: false, shattered: false });
+          spawnOrbLine(lanes[0], zBase + 7, 3, 4.2, 0.48);
+          state.nextSpawnZ = zBase + Math.max(30, state.speed * 0.94);
+          return;
+        }
+
+        var pattern = Math.random(), avail = [-1, 0, 1], freeLane = avail[Math.floor(Math.random() * 3)];
+        if (pattern < 0.27) {
+          avail.forEach(function (ln) { if (ln !== freeLane) state.obstacles.push({ lane: ln, z: zBase, type: 'monolith', nearMissed: false, shattered: false }); });
+          spawnOrbLine(freeLane, zBase - 5, 4, 4.2, 0.48);
+        } else if (pattern < 0.53) {
+          var bLane = avail[Math.floor(Math.random() * 3)];
+          state.obstacles.push({ lane: bLane, z: zBase, type: 'low', nearMissed: false, shattered: false });
+          state.collectibles.push({ lane: bLane, z: zBase - 4.5, y: 0.95, type: 'orb', taken: false });
+          state.collectibles.push({ lane: bLane, z: zBase, y: 1.68, type: 'orb', taken: false });
+          state.collectibles.push({ lane: bLane, z: zBase + 4.5, y: 0.95, type: 'orb', taken: false });
+          if (Math.random() < 0.5) { var other = avail.filter(function (x) { return x !== bLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other, z: zBase, type: 'monolith', nearMissed: false, shattered: false }); }
+        } else if (pattern < 0.74) {
+          var hLane = avail[Math.floor(Math.random() * 3)];
+          state.obstacles.push({ lane: hLane, z: zBase, type: 'high', nearMissed: false, shattered: false });
+          spawnOrbLine(hLane, zBase - 4, 3, 4.2, 0.25);
+          if (Math.random() < 0.46) { var other2 = avail.filter(function (x) { return x !== hLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other2, z: zBase, type: 'low', nearMissed: false, shattered: false }); }
+        } else {
+          spawnOrbLine(freeLane, zBase, 5, 3.9, 0.48);
+          if (Math.random() < 0.68) {
+            var pLane = avail.filter(function (x) { return x !== freeLane; })[Math.floor(Math.random() * 2)];
+            state.collectibles.push({ lane: pLane, z: zBase + 6, y: 0.65, type: pickPowerUpType(), taken: false });
+          }
+        }
+        state.nextSpawnZ = zBase + Math.max(24, state.speed * 0.76 + Math.random() * 6);
+      }
+
+      // ============================================================
+      // 13. UPDATE LOOP (TURNS, POWER-UPS, CRASH SAVES, ACHIEVEMENTS)
+      // ============================================================
+      function activatePowerUp(type, cp, floorY) {
+        var meta = POWER_META[type]; if (!meta) return;
+        if (saveData.powerTypesUsed.indexOf(type) === -1) saveData.powerTypesUsed.push(type);
+        if (type === 'jetpack') {
+          state.jetpackTimer = meta.dur;
+          state.grounded = false; state.slideTimer = 0; state.pendingSlide = false;
+          state.skyOrbSpawnTimer = 0.05;
+          sfx.jetpack();
+          spawnBurst(cp.x, cp.y - 34, meta.color, 24, 180);
+        } else if (type === 'sneakers') {
+          state.sneakersTimer = meta.dur;
+          sfx.power();
+          spawnBurst(cp.x, cp.y - 30, meta.color, 18, 150);
+        } else if (type === 'double') {
+          state.doubleTimer = meta.dur;
+          sfx.power();
+          spawnBurst(cp.x, cp.y - 34, meta.color, 20, 160);
+        } else if (type === 'hoverboard') {
+          state.hoverboardTimer = meta.dur;
+          sfx.power();
+          spawnBurst(cp.x, cp.y - 20, meta.color, 20, 160);
+        } else if (type === 'magnet') {
+          state.magnetTimer = meta.dur;
+          sfx.power();
+          spawnBurst(cp.x, cp.y - 34, meta.color, 18, 145);
+        } else if (type === 'shield') {
+          state.hasShield = true;
+          sfx.power();
+          spawnBurst(cp.x, cp.y - 34, meta.color, 20, 155);
+        }
+        showMantra(meta.toast, 'good');
+        evaluateAchievements(false);
+      }
+
+      function absorbCollisionWithSave(op, pBase, obsColor, customMsg) {
+        var usedBoard = state.hoverboardTimer > 0;
+        if (usedBoard) state.hoverboardTimer = 0;
+        else state.hasShield = false;
+
+        saveData.totalSaves++;
+        state.invulnTimer = 1.3;
+        state.slowMoTimer = 0.52;
+        state.hitStopTimer = 0.05;
+        state.camZoom = 1.05;
+        state.shake = 13;
+        var saveCol = usedBoard ? '#fb923c' : activeTheme.accent;
+        state.flashColor = saveCol;
+        state.flashAlpha = 0.36;
+        sfx.glassShatter(true);
+        spawnRipple(pBase.x, pBase.y + 4, 130, saveCol);
+        spawnGlassShatter(op.x, op.y - 72 * op.scale, op.laneW * 0.95, 130 * op.scale, saveCol, '#ffffff', 32, pBase.y, 1.32);
+        spawnGlassShatter(pBase.x, pBase.y - 44, 72, 72, obsColor, '#ffffff', 16, pBase.y, 1.0);
+        showMantra(customMsg || (usedBoard ? 'Surya Board absorbed impact!' : 'Ataraxia Shield absorbed impact!'), 'good');
+        evaluateAchievements(false);
+      }
+
+      function updateShardsAndParticles(dt) {
+        for (var i = state.shards.length - 1; i >= 0; i--) {
+          var sh = state.shards[i];
+          sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 880 * dt; sh.rot += sh.vrot * dt; sh.flipPhase += dt * 11;
+          if (sh.y > sh.floorY && sh.vy > 0 && sh.bounces < 2) {
+            sh.y = sh.floorY; sh.vy = -sh.vy * 0.42; sh.vx *= 0.74; sh.vrot *= 0.68; sh.bounces++;
+            if (sh.bounces === 1) sfx.shardPing();
+          }
+          sh.life -= dt; if (sh.life <= 0) state.shards.splice(i, 1);
+        }
+        for (var pi = state.particles.length - 1; pi >= 0; pi--) {
+          var pt = state.particles[pi];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 320 * dt; pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(pi, 1);
+        }
+        for (var ri = state.ripples.length - 1; ri >= 0; ri--) {
+          var rp = state.ripples[ri];
+          rp.life -= dt; rp.r = rp.maxR * (1 - rp.life / rp.maxLife);
+          if (rp.life <= 0) state.ripples.splice(ri, 1);
+        }
+      }
+
+      function update(rawDt) {
+        var dt = Math.min(0.05, rawDt);
+        for (var mi = 0; mi < state.motes.length; mi++) {
+          var mt = state.motes[mi]; mt.y -= mt.vy * dt; mt.phase += dt * 1.4;
+          if (mt.y < -0.05) { mt.y = 1.05; mt.x = Math.random(); }
+        }
+        for (var li = 0; li < state.petals.length; li++) {
+          var pt = state.petals[li]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vr * dt;
+          if (pt.y > 1.08) { pt.y = -0.06; pt.x = Math.random(); }
+          if (pt.x < -0.05) pt.x = 1.05; if (pt.x > 1.05) pt.x = -0.05;
+        }
+
+        if (state.mode !== 'play') {
+          if (state.mode === 'menu' || state.mode === 'tutorial' || state.mode === 'themes' || state.mode === 'vault' || state.mode === 'ach') {
+            state.scrollZ = (state.scrollZ + 18 * dt) % 10;
+            state.archScrollZ = (state.archScrollZ + 18 * dt) % 20;
+          }
+          updateShardsAndParticles(dt);
+          if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.2);
+          if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);
+          state.camZoom += (1 - state.camZoom) * Math.min(1, dt * 8);
+          return;
+        }
+
+        if (state.hitStopTimer > 0) {
+          state.hitStopTimer = Math.max(0, state.hitStopTimer - dt);
+          updateShardsAndParticles(dt * 0.28);
+          return;
+        }
+
+        var timeScale = state.slowMoTimer > 0 ? 0.45 : 1;
+        if (state.slowMoTimer > 0) state.slowMoTimer = Math.max(0, state.slowMoTimer - dt);
+        var edt = dt * timeScale;
+
+        var flyBonus = state.jetpackTimer > 0 ? 1.24 : 1.0;
+        state.speed = Math.min(54, 31 + state.dist * 0.016) * flyBonus;
+        var dz = state.speed * edt;
+        state.dist += dz * 0.45;
+        state.scrollZ = (state.scrollZ + dz) % 10;
+        state.archScrollZ = (state.archScrollZ + dz) % 20;
+
+        var baseMult = state.sattva >= 85 ? 4 : (state.sattva >= 60 ? 3 : (state.sattva >= 35 ? 2 : 1));
+        state.mult = baseMult * (state.doubleTimer > 0 ? 2 : 1);
+        saveData.bestMult = Math.max(saveData.bestMult || 1, state.mult);
+
+        state.score += dz * 0.45 * state.mult;
+        state.sattva = Math.min(100, state.sattva + edt * 1.1);
+        saveData.peakSattva = Math.max(saveData.peakSattva || 55, Math.round(state.sattva));
+
+        if (state.sattva >= 85) {
+          state.sattvaHoldTimer += edt;
+          saveData.maxSattvaHold = Math.max(saveData.maxSattvaHold || 0, Math.floor(state.sattvaHoldTimer));
+        } else {
+          state.sattvaHoldTimer = 0;
+        }
+
+        state.playerX += (state.targetLane - state.playerX) * Math.min(1, edt * 15);
+        if (Math.abs(state.targetLane - state.playerX) < 0.01) state.playerX = state.targetLane;
+
+        // Power-up countdowns & Garuda Sky Flight altitude
+        if (state.jetpackTimer > 0) {
+          state.jetpackTimer = Math.max(0, state.jetpackTimer - edt);
+          var targetFlyY = 2.65 + Math.sin(performance.now() * 0.006) * 0.14;
+          state.playerY += (targetFlyY - state.playerY) * Math.min(1, edt * 9);
+          state.vy = 0; state.grounded = false;
+          // Spawn aerial orb ribbons while flying
+          state.skyOrbSpawnTimer -= edt;
+          if (state.skyOrbSpawnTimer <= 0) {
+            state.skyOrbSpawnTimer = 0.22;
+            var skyLane = [-1, 0, 1][Math.floor(state.dist * 0.06) % 3];
+            state.collectibles.push({ lane: skyLane, z: 58, y: 2.55, type: 'orb', taken: false });
+          }
+          // Wing contrail particles
+          var fp = project(state.playerX, 0);
+          var fyPx = fp.y - state.playerY * 72 - 36;
+          state.particles.push({ x: fp.x - 16, y: fyPx, vx: -35 - Math.random() * 25, vy: 50 + Math.random() * 35, life: 0.28, maxLife: 0.28, r: 3.2, color: '#38bdf8' });
+          state.particles.push({ x: fp.x + 16, y: fyPx, vx: 35 + Math.random() * 25, vy: 50 + Math.random() * 35, life: 0.28, maxLife: 0.28, r: 3.2, color: '#fde047' });
+        } else if (!state.grounded) {
+          state.playerY += state.vy * edt; state.vy -= 27.5 * edt;
+          if (state.playerY <= 0) {
+            state.playerY = 0; state.vy = 0; state.grounded = true; sfx.land();
+            var lp = project(state.playerX, 0);
+            spawnRipple(lp.x, lp.y + 4, state.sneakersTimer > 0 ? 78 : 58, state.sneakersTimer > 0 ? '#4ade80' : activeTheme.archEdge);
+            if (state.pendingSlide) { state.pendingSlide = false; state.slideTimer = 0.62; }
+          }
+        }
+
+        if (state.sneakersTimer > 0) state.sneakersTimer = Math.max(0, state.sneakersTimer - edt);
+        if (state.doubleTimer > 0) state.doubleTimer = Math.max(0, state.doubleTimer - edt);
+        if (state.hoverboardTimer > 0) {
+          state.hoverboardTimer = Math.max(0, state.hoverboardTimer - edt);
+          if (Math.random() < 0.45) {
+            var hp = project(state.playerX, 0);
+            state.particles.push({ x: hp.x + (Math.random() - 0.5) * 26, y: hp.y - 6, vx: (Math.random() - 0.5) * 35, vy: 25 + Math.random() * 25, life: 0.26, maxLife: 0.26, r: 2.6, color: '#fb923c' });
+          }
+        }
+        if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - edt);
+        if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - edt);
+        if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - edt);
+        if (state.turnSweepTimer > 0) state.turnSweepTimer = Math.max(0, state.turnSweepTimer - dt);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.5);
+        state.camZoom += (1 - state.camZoom) * Math.min(1, dt * 10);
+
+        state.nextSpawnZ -= dz;
+        while (state.nextSpawnZ <= Z_MAX) { spawnWave(state.nextSpawnZ); if (state.nextSpawnZ <= 0) break; }
+
+        var pBase = project(state.playerX, 0);
+
+        // Update 90° Temple Run–style Turns
+        var upcomingTurn = null;
+        for (var ti = state.turns.length - 1; ti >= 0; ti--) {
+          var tr = state.turns[ti];
+          tr.z -= dz;
+          if (!tr.turned && tr.queued && tr.z <= 14.5) {
+            executeTurn(tr);
+          }
+          if (!tr.turned && tr.z > 0 && tr.z < 52 && (!upcomingTurn || tr.z < upcomingTurn.z)) {
+            upcomingTurn = tr;
+          }
+          if (!tr.turned && tr.z < -2.2) {
+            if (state.jetpackTimer > 0) {
+              executeTurn(tr);
+            } else if (state.hoverboardTimer > 0 || state.hasShield) {
+              tr.turned = true;
+              state.turnSweepTimer = 0.34; state.turnSweepDir = tr.dir;
+              var tp = project(0, 0);
+              absorbCollisionWithSave(tp, pBase, activeTheme.monoEdge, 'Saved at the 90° corner!');
+            } else {
+              var wp = project(0, 0);
+              spawnGlassShatter(wp.x, wp.y - 80, W * 0.65, 160, activeTheme.monoEdge, '#ffffff', 38, pBase.y, 1.38);
+              triggerGameOver('Missed 90° Turn (' + (tr.dir < 0 ? 'Left' : 'Right') + ')');
+              return;
+            }
+          }
+          if (tr.z < -8) state.turns.splice(ti, 1);
+        }
+
+        if (upcomingTurn) {
+          turnBannerEl.textContent = upcomingTurn.dir < 0 ? '◀ TURN LEFT ◀' : '▶ TURN RIGHT ▶';
+          turnBannerEl.classList.add('show');
+        } else {
+          turnBannerEl.classList.remove('show');
+        }
+
+        // Collectibles
+        for (var ci = state.collectibles.length - 1; ci >= 0; ci--) {
+          var c = state.collectibles[ci]; c.z -= dz;
+          var pullAll = (state.magnetTimer > 0 || state.jetpackTimer > 0);
+          if (c.type === 'orb' && pullAll && c.z < 34 && c.z > -1.5) {
+            c.lane += (state.playerX - c.lane) * Math.min(1, edt * 13);
+            c.y += (Math.max(0.45, state.playerY + 0.45) - c.y) * Math.min(1, edt * 13);
+          }
+          if (!c.taken && c.z > -1.5 && c.z < 2.5 && Math.abs(c.lane - state.playerX) < 0.56) {
+            if (Math.abs(c.y - (state.playerY + (state.slideTimer > 0 ? 0.3 : 0.6))) < 1.35 || pullAll) {
+              c.taken = true; var cp = project(c.lane, Math.max(0, c.z));
+              if (c.type === 'orb') {
+                state.orbs++; state.score += 10 * state.mult; state.sattva = Math.min(100, state.sattva + 1.1);
+                sfx.orb();
+                spawnGlassShatter(cp.x, cp.y - 28, 18, 18, activeTheme.orb, '#ffffff', 5, pBase.y, 0.55);
+              } else {
+                activatePowerUp(c.type, cp, pBase.y);
+              }
+            }
+          }
+          if (c.taken || c.z < -4) state.collectibles.splice(ci, 1);
+        }
+
+        // Obstacles & Stained-Glass Gates
+        for (var oi = state.obstacles.length - 1; oi >= 0; oi--) {
+          var o = state.obstacles[oi]; o.z -= dz;
+          if (o.type === 'gate_good' || o.type === 'gate_bad') {
+            if (!o.passed && o.z <= 1.4 && o.z >= -1.8 && Math.abs(o.lane - state.playerX) < 0.49) {
+              o.passed = true; o.shattered = true;
+              saveData.totalShatters++;
+              var gp = project(o.lane, Math.max(0, o.z)), isGood = o.type === 'gate_good';
+              var gCol = isGood ? activeTheme.goodGlass : activeTheme.badGlass;
+              spawnGlassShatter(gp.x, gp.y - 84 * gp.scale, gp.laneW * 0.96, 156 * gp.scale, gCol, '#ffffff', isGood ? 36 : 26, pBase.y, isGood ? 1.2 : 0.96);
+              spawnRipple(gp.x, gp.y + 4, 115, gCol);
+              state.hitStopTimer = 0.036; state.camZoom = isGood ? 1.042 : 0.974;
+              state.shake = isGood ? 7 : 11; state.flashColor = gCol; state.flashAlpha = isGood ? 0.24 : 0.3;
+              sfx.glassShatter(isGood);
+              if (isGood) {
+                state.runGatesGood++; saveData.totalGatesGood++;
+                state.sattva = Math.min(100, state.sattva + 22); state.score += 150 * state.mult;
+                showMantra(o.msg, 'good');
+              } else {
+                state.sattva = Math.max(8, state.sattva - 18); showMantra(o.msg, 'warn');
+              }
+              evaluateAchievements(false);
+            }
+          } else if (!o.shattered) {
+            if (!o.nearMissed && o.type === 'monolith' && o.z < 1.2 && o.z > -1.0 && Math.abs(Math.abs(o.lane - state.playerX) - 1) < 0.35 && state.jetpackTimer <= 0) {
+              o.nearMissed = true; state.score += 15 * state.mult; saveData.totalNearMiss++; sfx.nearMiss();
+            }
+            // Note: Garuda Jetpack flies above everything (playerY > 2.2), and Hanuman Sneakers can vault tall Moha pillars (playerY >= 1.55)!
+            if (state.invulnTimer <= 0 && state.jetpackTimer <= 0 && o.z < 1.85 && o.z > -0.95 && Math.abs(o.lane - state.playerX) < 0.42) {
+              var hit = false, reason = 'Moha Crystal Struck';
+              if (o.type === 'monolith') { if (state.playerY < 1.55) { hit = true; reason = 'Moha (Ego Pillar)'; } }
+              else if (o.type === 'low') { if (state.playerY < 0.56) { hit = true; reason = 'Krodha (Anger Barrier)'; } }
+              else if (o.type === 'high') { if (state.slideTimer <= 0 && state.playerY < 1.65) { hit = true; reason = 'Maya (Illusion Beam)'; } }
+              if (hit) {
+                var op = project(o.lane, Math.max(0, o.z)); o.shattered = true; saveData.totalShatters++;
+                var oCol = o.type === 'monolith' ? activeTheme.monoEdge : (o.type === 'low' ? activeTheme.lowFill[1] : activeTheme.highEdge);
+                if (state.hoverboardTimer > 0 || state.hasShield) {
+                  absorbCollisionWithSave(op, pBase, oCol);
+                } else {
+                  state.shake = 16; state.camZoom = 1.055; state.flashColor = activeTheme.badGlass; state.flashAlpha = 0.44;
+                  spawnGlassShatter(op.x, op.y - 68 * op.scale, op.laneW * 0.98, 130 * op.scale, oCol, '#ffffff', 38, pBase.y, 1.38);
+                  triggerGameOver(reason); return;
+                }
+              }
+            }
+          }
+          if (o.z < -5 || (o.shattered && o.z < 1)) state.obstacles.splice(oi, 1);
+        }
+
+        // Periodic live achievement check (distance/score/orbs/sattva)
+        if (Math.floor(state.dist) % 25 === 0) evaluateAchievements(false);
+
+        updateShardsAndParticles(dt);
+        updateHUD();
+      }
+
+      // ============================================================
+      // 14. RENDERER (90° TURN JUNCTION, 6 POWER-UPS, GLASS CORRIDOR)
+      // ============================================================
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function lerpRgbArr(c1, c2, t) { return [Math.round(lerp(c1[0], c2[0], t)), Math.round(lerp(c1[1], c2[1], t)), Math.round(lerp(c1[2], c2[2], t))]; }
+      function rgbStr(arr, a) { return a !== undefined ? ('rgba(' + arr[0] + ',' + arr[1] + ',' + arr[2] + ',' + a + ')') : ('rgb(' + arr[0] + ',' + arr[1] + ',' + arr[2] + ')'); }
+
+      function drawSkyAndAtmosphere(horizonY) {
+        var sT = state.sattva / 100, tNow = performance.now() * 0.001;
+        var topC = lerpRgbArr(activeTheme.skyLow[0], activeTheme.skyHigh[0], sT);
+        var midC = lerpRgbArr(activeTheme.skyLow[1], activeTheme.skyHigh[1], sT);
+        var horC = lerpRgbArr(activeTheme.skyLow[2], activeTheme.skyHigh[2], sT);
+
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 36);
+        skyGrad.addColorStop(0, rgbStr(topC)); skyGrad.addColorStop(0.56, rgbStr(midC)); skyGrad.addColorStop(1, rgbStr(horC));
+        ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, horizonY + 36);
+
+        var starMul = activeTheme.isLight ? 0.14 : 0.78;
+        for (var i = 0; i < state.stars.length; i++) {
+          var st = state.stars[i], tw = 0.35 + 0.65 * Math.abs(Math.sin(tNow * 1.5 + st.tw));
+          ctx.fillStyle = 'rgba(255,250,235,' + (tw * starMul).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        var cx = W * 0.5, cy = horizonY + 2;
+        ctx.save();
+        for (var r = 0; r < 6; r++) {
+          var ang = -Math.PI * 0.9 + r * 0.32 + Math.sin(tNow * 0.22 + r) * 0.05;
+          var rayLen = Math.max(W, H) * 0.8, spread = 0.068;
+          var rg = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * rayLen, cy + Math.sin(ang) * rayLen);
+          rg.addColorStop(0, activeTheme.isLight ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.09)');
+          rg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - spread) * rayLen, cy + Math.sin(ang - spread) * rayLen); ctx.lineTo(cx + Math.cos(ang + spread) * rayLen, cy + Math.sin(ang + spread) * rayLen); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        var sunR = Math.min(W, H) * 0.22;
+        var halo = ctx.createRadialGradient(cx, cy, sunR * 0.08, cx, cy, sunR * 1.65);
+        halo.addColorStop(0, activeTheme.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(255,250,220,0.52)');
+        halo.addColorStop(0.42, activeTheme.archGlass.replace(/0\.\d+/, '0.32'));
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, sunR * 1.65, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(tNow * 0.16);
+        ctx.strokeStyle = activeTheme.archEdge; ctx.globalAlpha = 0.48; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, sunR * 0.78, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, sunR * 0.56, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        for (var k = 0; k <= 8; k++) { var a = (k / 8) * Math.PI * 2; var px = Math.cos(a) * sunR * 0.68, py = Math.sin(a) * sunR * 0.68; if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.stroke();
+        for (var sp = 0; sp < 16; sp++) { var sa = (sp / 16) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(sa) * sunR * 0.56, Math.sin(sa) * sunR * 0.56); ctx.lineTo(Math.cos(sa) * sunR * 0.94, Math.sin(sa) * sunR * 0.94); ctx.stroke(); }
+        ctx.restore(); ctx.globalAlpha = 1;
+
+        for (var si2 = 0; si2 < state.spires.length; si2++) {
+          var sr = state.spires[si2], sx = sr.x * W, sy = horizonY - sr.floatOffset - Math.sin(tNow * 0.8 + sr.bob) * 5;
+          ctx.save(); ctx.globalAlpha = activeTheme.isLight ? 0.38 : 0.44;
+          var spG = ctx.createLinearGradient(sx, sy - sr.h, sx, sy);
+          spG.addColorStop(0, activeTheme.archEdge); spG.addColorStop(1, rgbStr(activeTheme.fogRgb, 0.22));
+          ctx.fillStyle = spG;
+          ctx.beginPath(); ctx.moveTo(sx, sy - sr.h); ctx.lineTo(sx + sr.w * 0.5, sy - sr.h * 0.32); ctx.lineTo(sx + sr.w * 0.34, sy); ctx.lineTo(sx - sr.w * 0.34, sy); ctx.lineTo(sx - sr.w * 0.5, sy - sr.h * 0.32); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = activeTheme.archEdge; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+        }
+      }
+
+      function drawGlassFloorAndCorridor(horizonY) {
+        var gGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        gGrad.addColorStop(0, activeTheme.groundTop); gGrad.addColorStop(1, activeTheme.groundBot);
+        ctx.fillStyle = gGrad; ctx.fillRect(0, horizonY, W, H - horizonY);
+
+        var pFar = project(0, Z_MAX), pNear = project(0, -3.5);
+        var rGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        rGrad.addColorStop(0, rgbStr(activeTheme.fogRgb, 0.36)); rGrad.addColorStop(0.26, activeTheme.roadTop); rGrad.addColorStop(1, activeTheme.roadBot);
+        ctx.fillStyle = rGrad;
+        ctx.beginPath(); ctx.moveTo(pFar.x - pFar.halfW, pFar.y); ctx.lineTo(pFar.x + pFar.halfW, pFar.y); ctx.lineTo(pNear.x + pNear.halfW, pNear.y); ctx.lineTo(pNear.x - pNear.halfW, pNear.y); ctx.closePath(); ctx.fill();
+
+        var sheen = ctx.createLinearGradient(pNear.x - pNear.halfW, 0, pNear.x + pNear.halfW, 0);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.03)'); sheen.addColorStop(0.5, activeTheme.isLight ? 'rgba(255,255,255,0.46)' : 'rgba(255,255,255,0.11)'); sheen.addColorStop(1, 'rgba(255,255,255,0.03)');
+        ctx.fillStyle = sheen;
+        ctx.beginPath(); ctx.moveTo(pFar.x - pFar.halfW * 0.48, pFar.y); ctx.lineTo(pFar.x + pFar.halfW * 0.48, pFar.y); ctx.lineTo(pNear.x + pNear.halfW * 0.48, pNear.y); ctx.lineTo(pNear.x - pNear.halfW * 0.48, pNear.y); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = activeTheme.archEdge;
+        for (var z = 0; z < Z_MAX; z += 10) {
+          var zz = z - (state.scrollZ % 10); if (zz < -2.5) zz += 10; if (zz > Z_MAX) continue;
+          var rp = project(0, zz);
+          ctx.globalAlpha = 0.09 + rp.scale * 0.22; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(rp.x - rp.halfW, rp.y); ctx.lineTo(rp.x + rp.halfW, rp.y); ctx.stroke();
+          if (rp.scale > 0.22) {
+            var dr = 11 * rp.scale;
+            ctx.beginPath(); ctx.moveTo(rp.x, rp.y - dr * 0.42); ctx.lineTo(rp.x + dr, rp.y); ctx.lineTo(rp.x, rp.y + dr * 0.42); ctx.lineTo(rp.x - dr, rp.y); ctx.closePath(); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        [-1, 1].forEach(function (side) {
+          ctx.strokeStyle = activeTheme.kerb; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(pFar.x + pFar.halfW * side, pFar.y); ctx.lineTo(pNear.x + pNear.halfW * side, pNear.y); ctx.stroke();
+          ctx.strokeStyle = activeTheme.isLight ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(pFar.x + pFar.halfW * side * 0.96, pFar.y); ctx.lineTo(pNear.x + pNear.halfW * side * 0.96, pNear.y); ctx.stroke();
+        });
+        [-0.32, 0.32].forEach(function (div) {
+          ctx.strokeStyle = activeTheme.archEdge; ctx.globalAlpha = 0.32; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(pFar.x + pFar.halfW * div, pFar.y); ctx.lineTo(pNear.x + pNear.halfW * div, pNear.y); ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        var prevArch = null;
+        for (var az = Z_MAX; az >= -2; az -= 20) {
+          var zPos = az - (state.archScrollZ % 20); if (zPos < 0.8 || zPos > Z_MAX) continue;
+          var ap = project(0, zPos), s = ap.scale, fogA = Math.max(0.06, Math.min(0.88, (1 - zPos / Z_MAX) * 1.18));
+          var colW = 15 * s, archH = 224 * s, lx = ap.x - ap.halfW * 1.07, rx = ap.x + ap.halfW * 1.07, topY = ap.y - archH;
+          ctx.save(); ctx.globalAlpha = fogA;
+          if (prevArch) {
+            ctx.strokeStyle = activeTheme.archEdge; ctx.lineWidth = Math.max(0.7, 1.1 * s); ctx.globalAlpha = fogA * 0.42;
+            ctx.beginPath(); ctx.moveTo(prevArch.lx, prevArch.topY + prevArch.archH * 0.35); ctx.lineTo(lx, topY); ctx.moveTo(prevArch.rx, prevArch.topY + prevArch.archH * 0.35); ctx.lineTo(rx, topY); ctx.stroke();
+            ctx.globalAlpha = fogA;
+          }
+          ctx.fillStyle = activeTheme.archGlass; ctx.strokeStyle = activeTheme.archEdge; ctx.lineWidth = Math.max(0.8, 1.5 * s);
+          ctx.fillRect(lx - colW, topY, colW, archH); ctx.strokeRect(lx - colW, topY, colW, archH);
+          ctx.fillRect(rx, topY, colW, archH); ctx.strokeRect(rx, topY, colW, archH);
+          ctx.beginPath(); ctx.moveTo(lx - colW, topY); ctx.lineTo(rx + colW, topY); ctx.lineTo(rx, topY + 14 * s); ctx.lineTo(lx, topY + 14 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          prevArch = { lx: lx, rx: rx, topY: topY, archH: archH };
+        }
+
+        var mistH = H * 0.16;
+        var mist = ctx.createLinearGradient(0, horizonY - mistH * 0.35, 0, horizonY + mistH * 0.85);
+        mist.addColorStop(0, rgbStr(activeTheme.fogRgb, 0)); mist.addColorStop(0.32, rgbStr(activeTheme.fogRgb, activeTheme.isLight ? 0.42 : 0.32)); mist.addColorStop(1, rgbStr(activeTheme.fogRgb, 0));
+        ctx.fillStyle = mist; ctx.fillRect(0, horizonY - mistH * 0.35, W, mistH * 1.2);
+      }
+
+      // Draw Temple Run–style 90° Turn Junction
+      function drawTurnJunction(tr) {
+        if (tr.z > Z_MAX || tr.z < -4) return;
+        var pFront = project(0, tr.z);
+        var pBack = project(0, Math.min(Z_MAX, tr.z + 11));
+        var fogA = Math.max(0.16, Math.min(1, (1 - tr.z / Z_MAX) * 1.3));
+        var s = pBack.scale;
+
+        ctx.save();
+        ctx.globalAlpha = fogA;
+
+        // Branching perpendicular corridor floor extending to tr.dir side
+        var sideOuterX = tr.dir < 0 ? -W * 0.25 : W * 1.25;
+        ctx.fillStyle = activeTheme.roadTop;
+        ctx.beginPath();
+        ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y);
+        ctx.lineTo(sideOuterX, pFront.y);
+        ctx.lineTo(sideOuterX, pBack.y);
+        ctx.lineTo(pBack.x + tr.dir * pBack.halfW, pBack.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing kerb edges on the branching side corridor
+        ctx.strokeStyle = activeTheme.kerb;
+        ctx.lineWidth = Math.max(1.5, 3.2 * s);
+        ctx.beginPath();
+        ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y);
+        ctx.lineTo(sideOuterX, pFront.y);
+        ctx.moveTo(pBack.x + tr.dir * pBack.halfW, pBack.y);
+        ctx.lineTo(sideOuterX, pBack.y);
+        ctx.stroke();
+
+        // Giant crystalline rear end-wall blocking straight path
+        var wallH = 195 * s;
+        var wx = pBack.x - pBack.halfW * 1.06, ww = pBack.halfW * 2.12, wy = pBack.y - wallH;
+        var wg = ctx.createLinearGradient(wx, wy, wx + ww, pBack.y);
+        wg.addColorStop(0, activeTheme.monoFill[0]);
+        wg.addColorStop(0.5, activeTheme.monoFill[1]);
+        wg.addColorStop(1, activeTheme.monoFill[2]);
+        ctx.fillStyle = wg;
+        ctx.fillRect(wx, wy, ww, wallH);
+        ctx.strokeStyle = tr.turned ? activeTheme.goodGlass : activeTheme.accent;
+        ctx.lineWidth = Math.max(1.5, 3.2 * s);
+        ctx.strokeRect(wx, wy, ww, wallH);
+
+        // Bold directional chevron arrows painted across the end-wall
+        if (s > 0.16) {
+          var tNow = performance.now() * 0.008;
+          var arrowStr = tr.dir < 0 ? '◀  TURN LEFT  ◀' : '▶  TURN RIGHT  ▶';
+          ctx.fillStyle = 'rgba(6, 10, 18, 0.72)';
+          drawRoundRect(ctx, pBack.x - ww * 0.42, wy + wallH * 0.34, ww * 0.84, 52 * s, 10 * s);
+          ctx.fill();
+          ctx.strokeStyle = tr.turned ? activeTheme.goodGlass : activeTheme.accent;
+          ctx.lineWidth = Math.max(1, 2 * s);
+          ctx.stroke();
+
+          ctx.fillStyle = tr.turned ? '#6ee7b7' : activeTheme.accent;
+          ctx.font = '900 ' + Math.max(9, Math.round(18 * s)) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var shift = tr.dir * Math.sin(tNow) * 5 * s;
+          ctx.fillText(tr.turned ? '✓ TURNED' : arrowStr, pBack.x + shift, wy + wallH * 0.34 + 26 * s);
+        }
+
+        ctx.restore();
+      }
+
+      // BIG, HIGHLY DETAILED OBSTACLES
+      function drawObstacle(o, asReflection) {
+        if (o.shattered || o.z > Z_MAX || o.z < -3.5) return;
+        var p = project(o.lane, o.z), s = p.scale, tNow = performance.now() * 0.001;
+        var fogA = Math.max(0.14, Math.min(1, (1 - o.z / Z_MAX) * 1.28));
+        var pulse = 0.72 + 0.28 * Math.sin(tNow * 6 + o.z * 0.2);
+
+        ctx.save();
+        if (asReflection) {
+          ctx.translate(p.x, p.y); ctx.scale(1, -0.45); ctx.translate(-p.x, -p.y);
+          ctx.globalAlpha = fogA * (activeTheme.isLight ? 0.14 : 0.22);
+        } else { ctx.globalAlpha = fogA; }
+
+        if (o.type === 'monolith') {
+          var mw = p.laneW * 0.94, h = 166 * s, x0 = p.x - mw * 0.5, y0 = p.y - h;
+          if (!asReflection) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * s, mw * 0.58, 10 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = activeTheme.monoFill[2]; drawRoundRect(ctx, x0 - mw * 0.06, p.y - 16 * s, mw * 1.12, 16 * s, 4 * s); ctx.fill();
+          ctx.strokeStyle = activeTheme.monoEdge; ctx.lineWidth = Math.max(0.8, 1.4 * s); ctx.stroke();
+
+          var gL = ctx.createLinearGradient(x0, y0, p.x, p.y - 14 * s);
+          gL.addColorStop(0, activeTheme.monoFill[0]); gL.addColorStop(1, activeTheme.monoFill[2]);
+          ctx.fillStyle = gL; ctx.beginPath(); ctx.moveTo(x0, p.y - 14 * s); ctx.lineTo(x0 + mw * 0.08, y0 + 26 * s); ctx.lineTo(p.x, y0); ctx.lineTo(p.x, p.y - 14 * s); ctx.closePath(); ctx.fill();
+
+          var gR = ctx.createLinearGradient(p.x, y0, x0 + mw, p.y - 14 * s);
+          gR.addColorStop(0, activeTheme.monoFill[1]); gR.addColorStop(1, activeTheme.monoFill[2]);
+          ctx.fillStyle = gR; ctx.beginPath(); ctx.moveTo(p.x, p.y - 14 * s); ctx.lineTo(p.x, y0); ctx.lineTo(x0 + mw * 0.92, y0 + 26 * s); ctx.lineTo(x0 + mw, p.y - 14 * s); ctx.closePath(); ctx.fill();
+
+          if (!asReflection) {
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.beginPath(); ctx.moveTo(x0 + mw * 0.1, y0 + h * 0.44); ctx.lineTo(x0 + mw * 0.65, y0 + h * 0.12); ctx.lineTo(x0 + mw * 0.82, y0 + h * 0.22); ctx.lineTo(x0 + mw * 0.24, y0 + h * 0.56); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = activeTheme.monoEdge; ctx.lineWidth = Math.max(0.8, 1.8 * s);
+            ctx.beginPath(); ctx.ellipse(p.x, y0 + h * 0.54, mw * 0.62, 10 * s, Math.sin(tNow * 2 + o.z) * 0.12, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = activeTheme.monoEdge; ctx.lineWidth = Math.max(1, 2.2 * s);
+            ctx.beginPath(); ctx.moveTo(p.x, y0 + h * 0.18); ctx.lineTo(p.x - mw * 0.15, y0 + h * 0.4); ctx.lineTo(p.x + mw * 0.14, y0 + h * 0.58); ctx.lineTo(p.x - mw * 0.08, y0 + h * 0.78); ctx.stroke();
+            ctx.fillStyle = activeTheme.monoEdge; ctx.globalAlpha = fogA * pulse;
+            var cr = 9 * s;
+            ctx.beginPath(); ctx.moveTo(p.x, y0 + h * 0.48 - cr); ctx.lineTo(p.x + cr * 0.72, y0 + h * 0.48); ctx.lineTo(p.x, y0 + h * 0.48 + cr); ctx.lineTo(p.x - cr * 0.72, y0 + h * 0.48); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = fogA;
+          }
+          ctx.strokeStyle = activeTheme.monoEdge; ctx.lineWidth = Math.max(1, 2.4 * s);
+          ctx.beginPath(); ctx.moveTo(x0, p.y - 14 * s); ctx.lineTo(x0 + mw * 0.08, y0 + 26 * s); ctx.lineTo(p.x, y0); ctx.lineTo(x0 + mw * 0.92, y0 + 26 * s); ctx.lineTo(x0 + mw, p.y - 14 * s); ctx.stroke();
+          if (!asReflection && s > 0.28) {
+            ctx.fillStyle = 'rgba(0,0,0,0.58)'; drawRoundRect(ctx, p.x - 32 * s, y0 - 24 * s, 64 * s, 18 * s, 6 * s); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + Math.max(8, Math.round(11 * s)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('← DODGE →', p.x, y0 - 15 * s);
+          }
+        } else if (o.type === 'low') {
+          var bw = p.laneW * 1.06, bh = 74 * s;
+          if (!asReflection) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * s, bw * 0.56, 10 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+          var bg1 = ctx.createLinearGradient(p.x, p.y - bh, p.x, p.y);
+          bg1.addColorStop(0, activeTheme.lowFill[0]); bg1.addColorStop(0.5, activeTheme.lowFill[1]); bg1.addColorStop(1, activeTheme.lowFill[2]);
+          ctx.fillStyle = bg1;
+          ctx.beginPath(); ctx.moveTo(p.x - bw * 0.5, p.y); ctx.lineTo(p.x - bw * 0.44, p.y - bh * 0.88); ctx.lineTo(p.x - bw * 0.26, p.y - bh * 0.56); ctx.lineTo(p.x - bw * 0.14, p.y - bh * 0.96); ctx.lineTo(p.x, p.y - bh * 0.64); ctx.lineTo(p.x + bw * 0.12, p.y - bh * 1.04); ctx.lineTo(p.x + bw * 0.28, p.y - bh * 0.58); ctx.lineTo(p.x + bw * 0.44, p.y - bh * 0.86); ctx.lineTo(p.x + bw * 0.5, p.y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1, 2.0 * s); ctx.stroke();
+          ctx.fillStyle = activeTheme.lowFill[2]; drawRoundRect(ctx, p.x - bw * 0.52, p.y - 16 * s, bw * 1.04, 16 * s, 4 * s); ctx.fill();
+          ctx.fillStyle = '#fde047'; for (var hc = -2; hc <= 2; hc++) ctx.fillRect(p.x + hc * bw * 0.19 - bw * 0.05, p.y - 12 * s, bw * 0.1, 6 * s);
+
+          if (!asReflection && s > 0.22) {
+            var bounce = Math.sin(tNow * 7 + o.z) * 4 * s;
+            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(1.2, 2.8 * s);
+            [0, 12 * s].forEach(function (off) { ctx.beginPath(); ctx.moveTo(p.x - 13 * s, p.y - bh - 12 * s - off + bounce); ctx.lineTo(p.x, p.y - bh - 24 * s - off + bounce); ctx.lineTo(p.x + 13 * s, p.y - bh - 12 * s - off + bounce); ctx.stroke(); });
+            if (s > 0.3) {
+              ctx.fillStyle = 'rgba(0,0,0,0.6)'; drawRoundRect(ctx, p.x - 26 * s, p.y - bh - 54 * s + bounce, 52 * s, 18 * s, 6 * s); ctx.fill();
+              ctx.fillStyle = '#fef08a'; ctx.font = '900 ' + Math.max(8, Math.round(11 * s)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('JUMP', p.x, p.y - bh - 45 * s + bounce);
+            }
+          }
+        } else if (o.type === 'high') {
+          var hw = p.laneW * 1.06, fullH = 172 * s, barH = 106 * s, topY = p.y - fullH, postW = 10 * s, beamBot = topY + barH;
+          if (!asReflection) { ctx.fillStyle = activeTheme.accent; ctx.globalAlpha = fogA * 0.18; ctx.fillRect(p.x - hw * 0.45, p.y - 4 * s, hw * 0.9, 10 * s); ctx.globalAlpha = fogA; }
+          ctx.fillStyle = 'rgba(226,232,240,0.38)';
+          ctx.fillRect(p.x - hw * 0.52, topY, postW, fullH); ctx.fillRect(p.x + hw * 0.52 - postW, topY, postW, fullH);
+          var mg = ctx.createLinearGradient(p.x, topY, p.x, beamBot);
+          mg.addColorStop(0, activeTheme.highFill[0]); mg.addColorStop(1, activeTheme.highFill[1]);
+          ctx.globalAlpha = fogA * (asReflection ? 0.16 : 0.90); ctx.fillStyle = mg;
+          drawRoundRect(ctx, p.x - hw * 0.55, topY, hw * 1.1, barH, 6 * s); ctx.fill();
+          if (!asReflection) {
+            ctx.fillStyle = '#fde047'; ctx.fillRect(p.x - hw * 0.54, beamBot - 9 * s, hw * 1.08, 9 * s);
+            ctx.fillStyle = '#0f172a';
+            for (var sc = -3; sc <= 2; sc++) { ctx.beginPath(); ctx.moveTo(p.x + sc * hw * 0.17, beamBot); ctx.lineTo(p.x + sc * hw * 0.17 + hw * 0.08, beamBot); ctx.lineTo(p.x + sc * hw * 0.17 + hw * 0.13, beamBot - 9 * s); ctx.lineTo(p.x + sc * hw * 0.17 + hw * 0.05, beamBot - 9 * s); ctx.closePath(); ctx.fill(); }
+          }
+          ctx.globalAlpha = fogA * (asReflection ? 0.2 : 1);
+          ctx.strokeStyle = activeTheme.highEdge; ctx.lineWidth = Math.max(1, 2.2 * s);
+          drawRoundRect(ctx, p.x - hw * 0.55, topY, hw * 1.1, barH, 6 * s); ctx.stroke();
+          if (!asReflection && s > 0.22) {
+            ctx.fillStyle = 'rgba(0,0,0,0.48)'; drawRoundRect(ctx, p.x - 28 * s, topY + barH * 0.38, 56 * s, 20 * s, 6 * s); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.font = '900 ' + Math.max(8, Math.round(12 * s)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('SLIDE ↓', p.x, topY + barH * 0.38 + 10 * s);
+          }
+        } else if (o.type === 'gate_good' || o.type === 'gate_bad') {
+          var isGood = o.type === 'gate_good', gCol = isGood ? activeTheme.goodGlass : activeTheme.badGlass;
+          var gw = p.laneW * 1.08, gh = 174 * s, gx = p.x - gw * 0.5, gy = p.y - gh;
+          ctx.fillStyle = gCol; ctx.globalAlpha = fogA * (asReflection ? 0.14 : 0.24); ctx.fillRect(gx, gy, gw, gh);
+          if (!asReflection) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = Math.max(0.6, 1 * s);
+            ctx.beginPath(); ctx.moveTo(p.x, gy); ctx.lineTo(gx + gw, gy + gh * 0.5); ctx.lineTo(p.x, p.y); ctx.lineTo(gx, gy + gh * 0.5); ctx.closePath(); ctx.stroke();
+          }
+          ctx.globalAlpha = fogA * (asReflection ? 0.22 : 0.98);
+          ctx.strokeStyle = gCol; ctx.lineWidth = Math.max(1.8, 3.8 * s); ctx.strokeRect(gx, gy, gw, gh);
+          if (!asReflection && s > 0.19) {
+            ctx.fillStyle = 'rgba(6, 10, 18, 0.72)'; drawRoundRect(ctx, p.x - gw * 0.44, gy + gh * 0.34, gw * 0.88, 52 * s, 9 * s); ctx.fill();
+            ctx.strokeStyle = gCol; ctx.lineWidth = Math.max(0.8, 1.5 * s); ctx.stroke();
+            ctx.fillStyle = isGood ? '#6ee7b7' : '#fda4af';
+            ctx.font = '900 ' + Math.max(9, Math.round(18 * s)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(o.label, p.x, gy + gh * 0.34 + 19 * s);
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + Math.max(7, Math.round(12 * s)) + 'px sans-serif';
+            ctx.fillText(isGood ? '✓ +22% CALM' : '✕ -18% CALM', p.x, gy + gh * 0.34 + 38 * s);
+          }
+        }
+        ctx.restore();
+      }
+
+      // Draw All 6 Distinct Subway Surfers–Style Collectibles
+      function drawCollectible(c, asReflection) {
+        if (c.taken || c.z > Z_MAX || c.z < -3) return;
+        var p = project(c.lane, c.z), s = p.scale, tNow = performance.now() * 0.001;
+        var bob = Math.sin(tNow * 6 + c.z) * 5.5 * s;
+        var cy = p.y - c.y * 66 * s + bob;
+
+        ctx.save();
+        if (asReflection) { ctx.translate(p.x, p.y); ctx.scale(1, -0.45); ctx.translate(-p.x, -p.y); ctx.globalAlpha = 0.22; }
+
+        if (c.type === 'orb') {
+          var r = Math.max(3.2, 13.5 * s);
+          ctx.fillStyle = activeTheme.orb; ctx.globalAlpha *= 0.28; ctx.beginPath(); ctx.arc(p.x, cy, r * 1.85, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = asReflection ? 0.26 : 0.98; ctx.fillStyle = activeTheme.orb;
+          ctx.beginPath(); ctx.moveTo(p.x, cy - r * 1.2); ctx.lineTo(p.x + r * 0.86, cy); ctx.lineTo(p.x, cy + r * 1.2); ctx.lineTo(p.x - r * 0.86, cy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(p.x, cy - r * 1.2); ctx.lineTo(p.x + r * 0.86, cy); ctx.lineTo(p.x, cy - r * 0.05); ctx.closePath(); ctx.fill();
+        } else {
+          var meta = POWER_META[c.type] || POWER_META.magnet;
+          var pr = Math.max(6.5, 22 * s);
+          // Glowing halo ring
+          ctx.strokeStyle = meta.color; ctx.lineWidth = Math.max(1.4, 2.6 * s);
+          ctx.beginPath(); ctx.arc(p.x, cy, pr * 1.15, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(10, 14, 24, 0.72)'; ctx.fill();
+
+          if (c.type === 'jetpack') {
+            // Garuda Twin Feathered Wings
+            var flap = Math.sin(tNow * 10) * 0.22;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.ellipse(p.x - pr * 0.45, cy, pr * 0.55, pr * 0.24, -0.4 + flap, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(p.x + pr * 0.45, cy, pr * 0.55, pr * 0.24, 0.4 - flap, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(p.x, cy, pr * 0.26, 0, Math.PI * 2); ctx.fill();
+          } else if (c.type === 'sneakers') {
+            // Hanuman Winged Boots
+            ctx.fillStyle = '#4ade80';
+            drawRoundRect(ctx, p.x - pr * 0.48, cy - pr * 0.15, pr * 0.96, pr * 0.46, 4 * s); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.moveTo(p.x - pr * 0.3, cy - pr * 0.15); ctx.lineTo(p.x - pr * 0.65, cy - pr * 0.52); ctx.lineTo(p.x - pr * 0.05, cy - pr * 0.28); ctx.closePath(); ctx.fill();
+          } else if (c.type === 'double') {
+            // Tejas 2x Emblem
+            ctx.fillStyle = '#e879f9'; ctx.font = '900 ' + Math.max(9, Math.round(18 * s)) + 'px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('2×', p.x, cy + 1 * s);
+          } else if (c.type === 'hoverboard') {
+            // Surya Chariot Hover-Deck
+            ctx.save(); ctx.translate(p.x, cy); ctx.rotate(-0.28);
+            ctx.fillStyle = '#fb923c'; drawRoundRect(ctx, -pr * 0.72, -pr * 0.22, pr * 1.44, pr * 0.44, 6 * s); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(-pr * 0.45, -pr * 0.07, pr * 0.9, pr * 0.14);
+            ctx.restore();
+          } else if (c.type === 'magnet') {
+            ctx.fillStyle = '#2dd4bf'; ctx.beginPath(); ctx.ellipse(p.x, cy, pr * 0.42, pr * 0.68, 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(p.x + pr * 0.05, cy - pr * 0.1, pr * 0.16, 0, Math.PI * 2); ctx.fill();
+          } else if (c.type === 'shield') {
+            ctx.fillStyle = '#f5b942';
+            ctx.beginPath(); ctx.moveTo(p.x, cy - pr * 0.58); ctx.quadraticCurveTo(p.x + pr * 0.44, cy, p.x, cy + pr * 0.5); ctx.quadraticCurveTo(p.x - pr * 0.44, cy, p.x, cy - pr * 0.58); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Draw Player with Subway Surfers–Style Active Power-Up Attachments
+      function drawPlayer(asReflection) {
+        var p = project(state.playerX, 0), liftPx = state.playerY * 72;
+        var sliding = state.slideTimer > 0 && state.grounded && state.jetpackTimer <= 0, t = performance.now() * 0.001;
+        var runBob = (state.grounded && !sliding) ? Math.abs(Math.sin(t * 14)) * 5 : 0;
+        if (!asReflection && state.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0) return;
+
+        ctx.save();
+        if (asReflection) {
+          ctx.translate(p.x, p.y); ctx.scale(1, -0.45); ctx.translate(-p.x, -p.y);
+          ctx.globalAlpha = activeTheme.isLight ? 0.14 : 0.22;
+        } else {
+          var shScale = Math.max(0.24, 1 - state.playerY * 0.34);
+          ctx.fillStyle = 'rgba(0,0,0,0.46)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 26 * shScale, 8 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        var py = p.y - liftPx - runBob, tilt = (state.targetLane - state.playerX) * 0.26;
+        ctx.translate(p.x, py); ctx.rotate(tilt);
+
+        // 1. Geodesic Ataraxia Shield Dome
+        if (state.hasShield && !asReflection) {
+          var shR = sliding ? 38 : 50, shY = sliding ? -20 : -40;
+          ctx.strokeStyle = activeTheme.accent; ctx.lineWidth = 2.6;
+          ctx.globalAlpha = 0.68 + 0.24 * Math.sin(t * 6);
+          ctx.beginPath(); ctx.arc(0, shY, shR, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, shY, shR * Math.abs(Math.cos(t * 1.4)), shR, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // 2. Viveka Magnetic Field Rings
+        if (state.magnetTimer > 0 && !asReflection) {
+          var magR = 26 + ((t * 48) % 34);
+          ctx.strokeStyle = 'rgba(45, 212, 191, ' + (1 - (magR - 26) / 34).toFixed(2) + ')';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, -38, magR, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // 3. Garuda Wings (Sky Flight Attachment)
+        if (state.jetpackTimer > 0) {
+          var flap = Math.sin(t * 16) * 0.34;
+          [-1, 1].forEach(function (side) {
+            ctx.save();
+            ctx.translate(side * 12, -44);
+            ctx.rotate(side * (-0.35 + flap));
+            var wg = ctx.createLinearGradient(0, 0, side * 46, -12);
+            wg.addColorStop(0, '#fde047'); wg.addColorStop(1, '#38bdf8');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.quadraticCurveTo(side * 24, -22, side * 48, -6); ctx.quadraticCurveTo(side * 26, 8, 0, 10);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        // 4. Surya Hoverboard (Subway Surfers–style Levitating Chariot Deck)
+        if (state.hoverboardTimer > 0) {
+          var hbY = sliding ? -2 : 2;
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.32)';
+          ctx.beginPath(); ctx.ellipse(0, hbY + 5, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+          var bg = ctx.createLinearGradient(-32, hbY, 32, hbY);
+          bg.addColorStop(0, '#ea580c'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(1, '#ea580c');
+          ctx.fillStyle = bg;
+          drawRoundRect(ctx, -32, hbY - 5, 64, 10, 5); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+
+        // Flowing dual-tone scarf
+        var sway = Math.sin(t * 14) * 9;
+        ctx.fillStyle = activeTheme.accent2;
+        ctx.beginPath();
+        if (sliding) { ctx.moveTo(-10, -22); ctx.quadraticCurveTo(-28, -10 - sway * 0.3, -40, -2); ctx.lineTo(-10, -6); }
+        else { ctx.moveTo(-8, -52); ctx.quadraticCurveTo(-26 - sway * 0.4, -32, -26 + sway * 0.3, -10); ctx.lineTo(10 - sway * 0.2, -12); ctx.quadraticCurveTo(18, -32, 8, -52); }
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = activeTheme.scarf;
+        ctx.beginPath();
+        if (sliding) { ctx.moveTo(-12, -24); ctx.quadraticCurveTo(-30, -14 + sway * 0.4, -36, -6); ctx.lineTo(-10, -8); }
+        else { ctx.moveTo(-10, -52); ctx.quadraticCurveTo(-24 + sway * 0.5, -34, -22 - sway * 0.3, -12); ctx.lineTo(18 + sway * 0.3, -12); ctx.quadraticCurveTo(22 - sway * 0.5, -34, 10, -52); }
+        ctx.closePath(); ctx.fill();
+
+        if (sliding) {
+          ctx.fillStyle = activeTheme.isLight ? '#1e293b' : '#f1f5f9'; drawRoundRect(ctx, -19, -27, 38, 22, 10); ctx.fill();
+          ctx.fillStyle = activeTheme.accent; ctx.beginPath(); ctx.arc(0, -30, 10.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          var leg = (state.grounded && state.hoverboardTimer <= 0) ? Math.sin(t * 14) * 8 : 3;
+          var arm = state.grounded ? Math.cos(t * 14) * 6 : -6;
+          ctx.strokeStyle = activeTheme.isLight ? '#334155' : '#cbd5e1'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-7, -22); ctx.lineTo(-9, -4 + leg * 0.4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(7, -22); ctx.lineTo(9, -4 - leg * 0.4); ctx.stroke();
+
+          // 5. Hanuman Super Sneakers Glowing Winged Boots
+          if (state.sneakersTimer > 0) {
+            ctx.fillStyle = '#4ade80';
+            drawRoundRect(ctx, -15, -10 + leg * 0.4, 12, 8, 3); ctx.fill();
+            drawRoundRect(ctx, 3, -10 - leg * 0.4, 12, 8, 3); ctx.fill();
+          }
+
+          ctx.lineWidth = 5.5;
+          ctx.beginPath(); ctx.moveTo(-12, -46); ctx.lineTo(-19, -28 + arm); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, -46); ctx.lineTo(19, -28 - arm); ctx.stroke();
+
+          var tg = ctx.createLinearGradient(0, -56, 0, -20);
+          tg.addColorStop(0, activeTheme.isLight ? '#334155' : '#ffffff'); tg.addColorStop(1, activeTheme.scarf);
+          ctx.fillStyle = tg; drawRoundRect(ctx, -13, -55, 26, 35, 11); ctx.fill();
+
+          ctx.fillStyle = activeTheme.isLight ? '#1e293b' : '#fffbeb'; ctx.beginPath(); ctx.arc(0, -65, 11.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = activeTheme.accent2; ctx.beginPath(); ctx.ellipse(7, -80, 4.8, 9.5, 0.35, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(8, -81, 2.3, 0, Math.PI * 2); ctx.fill();
+
+          // 6. Tejas 2x Radiant Crown Halo
+          if (state.doubleTimer > 0 && !asReflection) {
+            ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.ellipse(0, -86, 15, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawShardsAndRipples() {
+        for (var r = 0; r < state.ripples.length; r++) {
+          var rp = state.ripples[r], ra = Math.max(0, rp.life / rp.maxLife);
+          ctx.save(); ctx.globalAlpha = ra * 0.6; ctx.strokeStyle = rp.color; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.3, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        for (var i = 0; i < state.shards.length; i++) {
+          var sh = state.shards[i], a = Math.max(0, sh.life / sh.maxLife);
+          var flipX = 0.25 + 0.75 * Math.abs(Math.cos(sh.flipPhase));
+          ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot); ctx.scale(flipX, 1);
+          ctx.globalAlpha = a * 0.8; ctx.fillStyle = sh.fill;
+          ctx.beginPath(); ctx.moveTo(sh.pts[0].x, sh.pts[0].y);
+          for (var p = 1; p < sh.pts.length; p++) ctx.lineTo(sh.pts[p].x, sh.pts[p].y);
+          ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = Math.min(1, a * 1.15); ctx.strokeStyle = sh.edge; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawSpeedLinesAndPetals() {
+        for (var li = 0; li < state.petals.length; li++) {
+          var pt = state.petals[li];
+          ctx.save(); ctx.translate(pt.x * W, pt.y * H); ctx.rotate(pt.rot);
+          ctx.fillStyle = li % 2 === 0 ? activeTheme.accent : activeTheme.accent2;
+          ctx.globalAlpha = activeTheme.isLight ? 0.22 : 0.16;
+          ctx.beginPath(); ctx.ellipse(0, 0, pt.size, pt.size * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (state.mode === 'play' && state.speed > 36) {
+          var inten = Math.min(1, (state.speed - 36) / 18), tNow = performance.now() * 0.012;
+          ctx.save(); ctx.strokeStyle = activeTheme.archEdge; ctx.lineWidth = 1.2;
+          for (var s = 0; s < 10; s++) {
+            var side = s % 2 === 0 ? 1 : -1, offset = ((tNow + s * 17) % 100) / 100;
+            var sx = W * 0.5 + side * (W * 0.34 + offset * W * 0.18), sy = H * 0.25 + offset * H * 0.65;
+            ctx.globalAlpha = inten * (0.1 + 0.18 * (1 - offset));
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + side * 14, sy + 32); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (state.camZoom !== 1) { ctx.translate(W * 0.5, H * 0.5); ctx.scale(state.camZoom, state.camZoom); ctx.translate(-W * 0.5, -H * 0.5); }
+        // Smooth 90° corner camera pan & tilt sweep
+        if (state.turnSweepTimer > 0) {
+          var sw = Math.sin((state.turnSweepTimer / 0.34) * Math.PI);
+          ctx.translate(W * 0.5, H * 0.5);
+          ctx.rotate(state.turnSweepDir * sw * 0.14);
+          ctx.translate(-W * 0.5 - state.turnSweepDir * sw * W * 0.22, -H * 0.5);
+        }
+        if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+
+        var horizonY = getHorizonY();
+        drawSkyAndAtmosphere(horizonY);
+        drawGlassFloorAndCorridor(horizonY);
+
+        ctx.save(); ctx.beginPath(); ctx.rect(0, horizonY, W, H - horizonY); ctx.clip();
+        state.obstacles.forEach(function (o) { drawObstacle(o, true); });
+        state.collectibles.forEach(function (c) { drawCollectible(c, true); });
+        drawPlayer(true);
+        ctx.restore();
+
+        for (var i = 0; i < state.motes.length; i++) {
+          var m = state.motes[i];
+          ctx.fillStyle = i % 2 === 0 ? activeTheme.accent2 : activeTheme.accent; ctx.globalAlpha = 0.28;
+          ctx.beginPath(); ctx.arc(m.x * W + Math.sin(m.phase) * 14, m.y * H, m.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw 90° turn junctions far-to-near before foreground entities
+        state.turns.slice().sort(function (a, b) { return b.z - a.z; }).forEach(drawTurnJunction);
+
+        var behind = [], front = [];
+        state.obstacles.forEach(function (o) { (o.z > 0.3 ? behind : front).push({ k: 'o', z: o.z, obj: o }); });
+        state.collectibles.forEach(function (c) { (c.z > 0.3 ? behind : front).push({ k: 'c', z: c.z, obj: c }); });
+        behind.sort(function (a, b) { return b.z - a.z; });
+        front.sort(function (a, b) { return b.z - a.z; });
+
+        behind.forEach(function (it) { if (it.k === 'o') drawObstacle(it.obj, false); else drawCollectible(it.obj, false); });
+        drawPlayer(false);
+        front.forEach(function (it) { if (it.k === 'o') drawObstacle(it.obj, false); else drawCollectible(it.obj, false); });
+
+        drawShardsAndRipples();
+
+        for (var pi = 0; pi < state.particles.length; pi++) {
+          var pt = state.particles[pi];
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        drawSpeedLinesAndPetals();
+
+        if (state.flashAlpha > 0.01) {
+          ctx.fillStyle = state.flashColor; ctx.globalAlpha = state.flashAlpha;
+          ctx.fillRect(-30, -30, W + 60, H + 60); ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 15. 9:16 CRYSTALLINE SHARE CARD EXPORT (SUAESTHETIC)
+      // ============================================================
+      function exportShareCard(tObj) {
+        var t = tObj || state.lastTeaching || TEACHINGS[0];
+        var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+        var g = c.getContext('2d');
+        var bg = g.createLinearGradient(0, 0, 0, 1920);
+        bg.addColorStop(0, activeTheme.isLight ? '#e8f1fb' : rgbStr(activeTheme.skyHigh[1]));
+        bg.addColorStop(1, activeTheme.bg);
+        g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+
+        g.strokeStyle = activeTheme.accent; g.globalAlpha = 0.45; g.lineWidth = 4;
+        drawRoundRect(g, 58, 68, 964, 1784, 48); g.stroke(); g.globalAlpha = 1;
+
+        g.textAlign = 'center';
+        g.fillStyle = activeTheme.accent2; g.font = '800 30px sans-serif';
+        g.fillText('SUAESTHETIC  ·  ' + activeTheme.name.toUpperCase(), 540, 180);
+        g.fillStyle = activeTheme.accent; g.font = '900 116px sans-serif';
+        g.fillText('RATHA', 540, 320);
+        g.fillStyle = activeTheme.isLight ? '#334155' : '#cbd5e1'; g.font = '700 34px sans-serif';
+        g.fillText('Chapter ' + t.ch + ' · ' + t.sanskrit, 540, 392);
+
+        g.fillStyle = activeTheme.isLight ? '#0f172a' : '#ffffff'; g.font = '800 92px sans-serif';
+        g.fillText(Math.floor(state.score).toLocaleString(), 540, 565);
+        g.fillStyle = activeTheme.isLight ? '#475569' : '#94a3b8'; g.font = '700 28px sans-serif';
+        g.fillText('SCORE  ·  ' + saveData.totalRuns + ' RUNS  ·  ' + saveData.achIds.length + '/50 TROPHIES', 540, 622);
+
+        g.fillStyle = activeTheme.accent; g.font = '800 42px sans-serif';
+        g.fillText(t.theme.toUpperCase(), 540, 770);
+
+        function wrapText(text, yStart, lineH, maxW, color, font) {
+          g.fillStyle = color; g.font = font;
+          var words = text.split(/\s+/), line = '', y = yStart;
+          for (var i = 0; i < words.length; i++) {
+            var test = line + words[i] + ' ';
+            if (g.measureText(test).width > maxW && line) { g.fillText(line.trim(), 540, y); line = words[i] + ' '; y += lineH; }
+            else line = test;
+          }
+          if (line.trim()) { g.fillText(line.trim(), 540, y); y += lineH; }
+          return y;
+        }
+        var bodyCol = activeTheme.isLight ? '#1e293b' : '#f1f5f9';
+        var ny = wrapText('“' + t.gita + '”', 850, 48, 840, bodyCol, '500 32px sans-serif');
+        g.fillStyle = activeTheme.accent2; g.font = '700 26px sans-serif'; g.fillText('— ' + t.gitaRef, 540, ny + 8);
+        var ny2 = wrapText('“' + t.stoic + '”', ny + 84, 48, 840, bodyCol, '500 32px sans-serif');
+        g.fillStyle = activeTheme.accent; g.font = '700 26px sans-serif'; g.fillText('— ' + t.stoicRef, 540, ny2 + 8);
+        var ny3 = wrapText('Real Life: ' + t.realLife, ny2 + 84, 40, 820, activeTheme.isLight ? '#334155' : '#cbd5e1', '500 26px sans-serif');
+        wrapText('Today: ' + t.steps[0], ny3 + 42, 40, 820, activeTheme.accent2, '700 26px sans-serif');
+
+        g.fillStyle = activeTheme.accent; g.globalAlpha = 0.55; g.font = '800 28px sans-serif';
+        g.fillText('SUAESTHETIC', 540, 1795);
+
+        var a = document.createElement('a');
+        a.download = 'ratha_ch' + t.ch + '_' + activeTheme.id + '.jpg';
+        a.href = c.toDataURL('image/jpeg', 0.94); a.click();
+        showMantra('9:16 Card Saved — Ch. ' + t.ch, 'good');
+      }
+
+      document.addEventListener('visibilitychange', function () { if (document.hidden && state.mode === 'play') pauseGame(); });
+
+      var lastTs = performance.now();
+      function loop(ts) {
+        var dt = (ts - lastTs) / 1000; lastTs = ts;
+        update(dt);
+        render();
+        if (state.mode === 'tutorial') drawTutorialPreview(ts * 0.001);
+        requestAnimationFrame(loop);
+      }
+
+      applyTheme(saveData.themeId, false);
+      renderThemeGrid();
+      refreshMenuStats();
+
+      if (safeGetItem(TUT_KEY) !== '1') {
+        openTutorial('menu');
+      } else {
+        showOverlay('startOverlay');
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
