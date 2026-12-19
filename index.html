@@ -83,11 +83,11 @@
     .hud {
       position: absolute;
       top: 0; left: 0; right: 0;
-      padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 10px;
+      padding: calc(13px + env(safe-area-inset-top, 0px)) 14px 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
       z-index: 10;
       opacity: 0;
@@ -95,36 +95,38 @@
     }
     .hud.visible { opacity: 1; }
 
-    .hud-left { display: flex; flex-direction: column; gap: 4px; min-width: 112px; }
+    .hud-left { display: flex; flex-direction: column; gap: 4px; min-width: 96px; }
     .score-num {
-      font-size: 1.92rem;
+      font-size: 1.88rem;
       font-weight: 900;
       letter-spacing: -0.02em;
       line-height: 1;
       color: var(--text);
       text-shadow: 0 3px 14px rgba(0, 0, 0, 0.52);
     }
-    .hud-sub { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 800; color: var(--muted); }
-    .mult-pill { color: var(--on-accent); background: var(--accent); padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 900; transition: transform 0.15s ease, background 0.2s ease; }
+    .hud-sub { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .mult-pill { color: var(--on-accent); background: var(--accent); padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 900; transition: transform 0.15s ease, background 0.2s ease; }
     .mult-pill.boosted { background: #e879f9; color: #0b0612; transform: scale(1.12); box-shadow: 0 0 12px rgba(232, 121, 249, 0.75); }
     .orb-count { color: var(--accent); }
 
-    .hud-center { flex: 1; max-width: 210px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
-    .sattva-label { font-size: 0.63rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+    .hud-center { flex: 1; max-width: 190px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+    .sattva-label { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-2); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
     .sattva-track {
       width: 100%; height: 9px; border-radius: 99px;
       background: rgba(128, 128, 128, 0.28); border: 1px solid var(--border-soft); overflow: hidden;
     }
     .sattva-fill { height: 100%; width: 55%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 0.16s ease; }
 
-    .hud-right { display: flex; gap: 7px; pointer-events: auto; }
+    .hud-right { display: flex; gap: 5px; pointer-events: auto; }
     .icon-btn {
-      width: 42px; height: 42px; border-radius: 13px;
+      width: 39px; height: 39px; border-radius: 12px;
       border: 1px solid var(--border-soft); background: var(--panel);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      color: var(--text); font-size: 1rem; font-weight: 800;
+      color: var(--text); font-size: 0.96rem; font-weight: 800;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
+    .icon-btn.muted { opacity: 0.62; color: #fb7185; border-color: rgba(251, 113, 133, 0.45); }
     .icon-btn:active { transform: scale(0.92); }
 
     /* Bigger Active Power-Up Countdown Rail */
@@ -161,7 +163,7 @@
     .pw-bar-track { width: 100%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
     .pw-bar-fill { height: 100%; border-radius: 99px; transition: width 0.08s linear; }
 
-    /* Interactive Tappable Turn Alert Button (Swipe OR Tap OR Key) */
+    /* Interactive Tappable Turn Alert Button */
     .turn-banner {
       position: absolute;
       top: calc(122px + env(safe-area-inset-top, 0px));
@@ -198,18 +200,11 @@
       animation: none;
     }
     .turn-banner-sub {
-      display: block;
-      font-size: 0.56rem;
-      letter-spacing: 0.16em;
-      opacity: 0.85;
-      margin-top: 2px;
-      color: #f8fafc;
+      display: block; font-size: 0.56rem; letter-spacing: 0.16em; opacity: 0.85; margin-top: 2px; color: #f8fafc;
     }
     .turn-urgency {
-      position: absolute;
-      left: 0; bottom: 0; height: 4px; width: 100%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      transition: width 0.06s linear;
+      position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 0.06s linear;
     }
     .turn-banner.queued .turn-urgency { background: #34d399; }
     @keyframes turnPulse {
@@ -217,7 +212,7 @@
       to { box-shadow: 0 0 36px rgba(245, 185, 66, 0.88); }
     }
 
-    /* Mantra Toast & Achievement Toast */
+    /* Toasts */
     .mantra-toast {
       position: absolute;
       top: calc(82px + env(safe-area-inset-top, 0px));
@@ -257,25 +252,19 @@
       z-index: 45;
     }
     .ach-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .ach-toast-ico {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: #fbbf24; color: #0b0d14;
-      font-size: 1.1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .ach-toast-ico { width: 34px; height: 34px; border-radius: 10px; background: #fbbf24; color: #0b0d14; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ach-toast-copy { text-align: left; min-width: 0; }
     .ach-toast-kicker { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.14em; color: #fde047; text-transform: uppercase; }
     .ach-toast-name { font-size: 0.85rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .subtle-sign {
-      position: absolute;
-      bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+      position: absolute; bottom: calc(9px + env(safe-area-inset-bottom, 0px));
       left: 50%; transform: translateX(-50%);
       font-size: 0.6rem; font-weight: 800; letter-spacing: 0.24em;
-      color: var(--muted); opacity: 0.48;
-      pointer-events: none; z-index: 5;
+      color: var(--muted); opacity: 0.48; pointer-events: none; z-index: 5;
     }
 
-    /* Overlay Screens (Slightly Bigger Cards & Text) */
+    /* Overlay Screens */
     .overlay {
       position: absolute; inset: 0;
       display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -345,83 +334,94 @@
     }
     .btn-primary:active { transform: translateY(2px); }
 
-    .btn-row { display: flex; gap: 7px; margin-top: 9px; flex-wrap: nowrap; }
+    .btn-row { display: flex; gap: 6px; margin-top: 9px; flex-wrap: nowrap; }
     .btn-secondary {
-      flex: 1; padding: 10px 7px; border-radius: 12px;
+      flex: 1; padding: 10px 6px; border-radius: 12px;
       border: 1px solid var(--border-soft); background: var(--chip-bg);
-      color: var(--text); font-size: 0.74rem; font-weight: 800; cursor: pointer;
+      color: var(--text); font-size: 0.72rem; font-weight: 800; cursor: pointer;
       white-space: nowrap;
     }
     .btn-secondary.accent { border-color: var(--border); color: var(--accent-2); }
     .btn-secondary.gold { border-color: rgba(251, 191, 36, 0.45); color: #fbbf24; }
+    .btn-secondary.muted-state { color: #fb7185; border-color: rgba(251, 113, 133, 0.45); }
     .btn-secondary:active { transform: scale(0.96); }
 
     .link-subtle {
-      display: inline-block; margin-top: 11px;
+      display: inline-block; margin-top: 10px;
       background: none; border: none; color: var(--muted);
-      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
       cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
     }
     .link-subtle:hover { color: var(--accent); }
+
+    /* Audio Mixer Modal Rows */
+    .audio-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 14px; text-align: left; }
+    .audio-row {
+      background: rgba(128, 128, 128, 0.09); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .audio-row.off { opacity: 0.58; }
+    .audio-row-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .audio-row-info { min-width: 0; flex: 1; }
+    .audio-row-title { font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .audio-row-desc { font-size: 0.65rem; color: var(--muted); margin-top: 1px; }
+    .audio-toggle {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.67rem; font-weight: 900;
+      letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+      border: 1px solid var(--emerald); background: rgba(52, 211, 153, 0.16); color: #34d399;
+      min-width: 56px;
+    }
+    .audio-toggle.off { border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.12); color: #fb7185; }
+    .audio-slider-wrap { display: flex; align-items: center; gap: 9px; }
+    .audio-slider {
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 99px; background: rgba(128, 128, 128, 0.3); outline: none;
+    }
+    .audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--on-accent); cursor: pointer;
+    }
+    .audio-slider::-moz-range-thumb {
+      width: 17px; height: 17px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--on-accent); cursor: pointer;
+    }
+    .audio-pct { font-size: 0.68rem; font-weight: 800; color: var(--accent-2); width: 36px; text-align: right; }
 
     /* Practical Teaching Box */
     .teaching-box {
       text-align: left;
       background: rgba(128, 128, 128, 0.08);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin: 12px 0 14px;
+      border-radius: 16px; padding: 13px 14px; margin: 12px 0 14px;
       user-select: text; -webkit-user-select: text;
     }
     .teach-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 3px; }
     .teach-theme { font-size: 1rem; font-weight: 800; color: var(--accent); margin-bottom: 7px; }
     .teach-line { font-size: 0.78rem; line-height: 1.48; color: var(--text-body); margin-bottom: 7px; }
     .teach-src { display: block; font-size: 0.66rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
-    .teach-sec {
-      margin-top: 8px; padding: 9px 11px; border-radius: 11px;
-      background: rgba(128, 128, 128, 0.11); border-left: 3px solid var(--accent-2);
-      font-size: 0.74rem; color: var(--text-body); line-height: 1.48;
-    }
+    .teach-sec { margin-top: 8px; padding: 9px 11px; border-radius: 11px; background: rgba(128, 128, 128, 0.11); border-left: 3px solid var(--accent-2); font-size: 0.74rem; color: var(--text-body); line-height: 1.48; }
     .teach-sec-title { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 4px; }
     .teach-steps { padding-left: 17px; margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
     .teach-steps li { font-size: 0.73rem; line-height: 1.44; color: var(--text-body); }
     .teach-q { margin-top: 7px; font-size: 0.73rem; font-style: italic; color: var(--accent); line-height: 1.4; }
 
-    .new-best-badge {
-      display: none; margin: 6px auto 0; padding: 4px 12px; border-radius: 999px;
-      background: rgba(52, 211, 153, 0.16); border: 1px solid #34d399; color: #34d399;
-      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; width: fit-content;
-    }
+    .new-best-badge { display: none; margin: 6px auto 0; padding: 4px 12px; border-radius: 999px; background: rgba(52, 211, 153, 0.16); border: 1px solid #34d399; color: #34d399; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; width: fit-content; }
     .new-best-badge.show { display: block; }
-
-    .unlocked-banner, .ach-unlock-strip {
-      display: none; margin: 7px auto 0; padding: 7px 12px; border-radius: 12px;
-      font-size: 0.72rem; font-weight: 800; line-height: 1.38;
-    }
+    .unlocked-banner, .ach-unlock-strip { display: none; margin: 7px auto 0; padding: 7px 12px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; line-height: 1.38; }
     .unlocked-banner { background: rgba(45, 212, 191, 0.15); border: 1px solid var(--accent-2); color: var(--accent-2); }
     .ach-unlock-strip { background: rgba(251, 191, 36, 0.14); border: 1px solid #fbbf24; color: #fbbf24; }
     .unlocked-banner.show, .ach-unlock-strip.show { display: block; }
 
-    /* Filters */
+    /* Filters, Vault, Achievements & Themes */
     .filter-row { display: flex; gap: 6px; margin: 9px 0; flex-wrap: wrap; }
-    .filter-chip {
-      flex: 1; min-width: 72px; padding: 7px 7px; border-radius: 10px;
-      border: 1px solid var(--border-soft); background: var(--chip-bg);
-      color: var(--muted); font-size: 0.69rem; font-weight: 800; cursor: pointer;
-    }
+    .filter-chip { flex: 1; min-width: 72px; padding: 7px 7px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--chip-bg); color: var(--muted); font-size: 0.69rem; font-weight: 800; cursor: pointer; }
     .filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(128, 128, 128, 0.22); }
 
-    /* Vault & Achievements Lists */
-    .vault-list, .ach-list {
-      display: flex; flex-direction: column; gap: 9px; text-align: left;
-      margin: 6px 0 13px; max-height: 50dvh; overflow-y: auto; padding-right: 3px;
-    }
+    .vault-list, .ach-list { display: flex; flex-direction: column; gap: 9px; text-align: left; margin: 6px 0 13px; max-height: 50dvh; overflow-y: auto; padding-right: 3px; }
     .vault-list { user-select: text; -webkit-user-select: text; }
-    .vault-item {
-      background: rgba(128, 128, 128, 0.08); border: 1px solid var(--border-soft); border-left: 3.5px solid var(--accent);
-      border-radius: 15px; padding: 12px 13px;
-    }
+    .vault-item { background: rgba(128, 128, 128, 0.08); border: 1px solid var(--border-soft); border-left: 3.5px solid var(--accent); border-radius: 15px; padding: 12px 13px; }
     .vault-item.locked { opacity: 0.7; border-left-color: rgba(148, 163, 184, 0.45); }
     .vault-item.next-up { opacity: 0.96; border-left-color: var(--accent-2); }
     .vault-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.85rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; cursor: pointer; }
@@ -435,11 +435,7 @@
     .mini-chip { background: rgba(128, 128, 128, 0.16); border: 1px solid var(--border); color: var(--accent); padding: 5px 10px; border-radius: 9px; font-size: 0.66rem; font-weight: 800; cursor: pointer; }
     .mini-chip.ghost { border-color: var(--border-soft); color: var(--text); }
 
-    .ach-item {
-      display: flex; align-items: center; gap: 11px;
-      background: rgba(128, 128, 128, 0.08); border: 1px solid var(--border-soft); border-left: 3.5px solid rgba(148, 163, 184, 0.35);
-      border-radius: 14px; padding: 10px 12px; opacity: 0.74;
-    }
+    .ach-item { display: flex; align-items: center; gap: 11px; background: rgba(128, 128, 128, 0.08); border: 1px solid var(--border-soft); border-left: 3.5px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 10px 12px; opacity: 0.74; }
     .ach-item.done { opacity: 1; border-color: rgba(251, 191, 36, 0.36); border-left-color: #fbbf24; background: rgba(251, 191, 36, 0.09); }
     .ach-icon { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.12rem; background: rgba(128, 128, 128, 0.18); border: 1px solid var(--border-soft); color: var(--muted); }
     .ach-item.done .ach-icon { background: linear-gradient(145deg, #fde047, #f59e0b); color: #090c12; border-color: #fef08a; }
@@ -452,7 +448,6 @@
     .ach-prog { font-size: 0.64rem; font-weight: 700; color: var(--accent-2); margin-top: 3px; }
     .ach-status { font-size: 0.9rem; font-weight: 900; color: #34d399; flex-shrink: 0; }
 
-    /* Themes Grid */
     .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0 14px; max-height: 56dvh; overflow-y: auto; padding-right: 2px; }
     .theme-tile { display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 10px; border-radius: 14px; background: rgba(128, 128, 128, 0.08); border: 1.5px solid var(--border-soft); cursor: pointer; }
     .theme-tile.active { border-color: var(--accent); background: rgba(128, 128, 128, 0.18); }
@@ -462,7 +457,7 @@
     .theme-name { font-size: 0.76rem; font-weight: 800; color: var(--text); line-height: 1.22; }
     .theme-desc { font-size: 0.62rem; color: var(--muted); margin-top: 2px; line-height: 1.22; }
 
-    /* Upgraded Larger Tutorial Overlay */
+    /* Tutorial Overlay */
     .tut-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .tut-step-lbl { font-size: 0.67rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); }
     .tut-skip-btn { background: var(--chip-bg); border: 1px solid var(--border-soft); color: var(--muted); padding: 6px 13px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
@@ -504,15 +499,16 @@
         </div>
 
         <div class="hud-right">
-          <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle Sound">♪</button>
-          <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause Game">❚❚</button>
+          <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle All Sound" title="Quick Sound On/Off (M)">🔊</button>
+          <button type="button" class="icon-btn" id="audioHudBtn" aria-label="Audio Mixer" title="Audio Mixer">♫</button>
+          <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause Game" title="Pause (P)">❚❚</button>
         </div>
       </div>
 
-      <!-- Subway Surfers–style live Power-Up Countdown Bars -->
+      <!-- Active Power-Up Countdown Bars -->
       <div class="pw-bars" id="pwBars"></div>
 
-      <!-- Interactive Temple Run–style 90° Turn Alert Button -->
+      <!-- Interactive 90° Turn Alert Button -->
       <button type="button" class="turn-banner" id="turnBanner" aria-label="Execute Turn">
         <span id="turnBannerText">◀ TURN LEFT ◀</span>
         <span class="turn-banner-sub" id="turnBannerSub">SWIPE, PRESS KEY, OR TAP HERE</span>
@@ -585,15 +581,16 @@
           <div class="controls-guide">
             <div><strong>← →</strong> (A/D): Dodge pillars &amp; take <strong>90° Left/Right Turns</strong></div>
             <div><strong>↑</strong> (W/Space): Jump <strong>Krodha</strong> · <strong>↓</strong> (S): Slide <strong>Maya</strong></div>
-            <div><strong>6 Power-Ups:</strong> Wings, Sneakers, Board, 2×, Magnet, Shield</div>
+            <div><strong>Spatial Sound:</strong> Use headphones to hear lane hums &amp; turn cues</div>
           </div>
 
           <button type="button" class="btn-primary" id="startBtn">Begin Run</button>
           <div class="btn-row">
             <button type="button" class="btn-secondary accent" id="openVaultBtn">Vault (18)</button>
-            <button type="button" class="btn-secondary gold" id="openAchBtn">Trophies (50)</button>
+            <button type="button" class="btn-secondary gold" id="openAchBtn">Trophies</button>
             <button type="button" class="btn-secondary" id="openThemesBtn">Themes</button>
-            <button type="button" class="btn-secondary" id="startMuteBtn" style="flex:0.65;">♪</button>
+            <button type="button" class="btn-secondary" id="openAudioStartBtn">♫ Sound</button>
+            <button type="button" class="btn-secondary" id="startMuteBtn" style="flex:0.62;">🔊</button>
           </div>
           <button type="button" class="link-subtle" id="openTutorialBtn">Replay Tutorial</button>
         </div>
@@ -607,6 +604,7 @@
           <div class="teaching-box" id="pauseTeaching"></div>
           <button type="button" class="btn-primary" id="resumeBtn">Resume Run</button>
           <div class="btn-row">
+            <button type="button" class="btn-secondary accent" id="pauseAudioBtn">♫ Sound</button>
             <button type="button" class="btn-secondary gold" id="pauseAchBtn">Trophies</button>
             <button type="button" class="btn-secondary" id="pauseThemesBtn">Themes</button>
             <button type="button" class="btn-secondary" id="pauseRestartBtn">Restart</button>
@@ -616,7 +614,7 @@
         </div>
       </div>
 
-      <!-- GAME OVER / REFLECTION SCREEN -->
+      <!-- GAME OVER SCREEN -->
       <div class="overlay" id="overOverlay">
         <div class="card">
           <div class="brand-kicker" id="overReason">Crystal Shattered</div>
@@ -651,7 +649,7 @@
         </div>
       </div>
 
-      <!-- WISDOM VAULT (ALL 18 CHAPTERS) -->
+      <!-- WISDOM VAULT -->
       <div class="overlay" id="vaultOverlay">
         <div class="card">
           <div class="brand-kicker">All 18 Chapters · Real-Life Playbook</div>
@@ -681,7 +679,7 @@
         </div>
       </div>
 
-      <!-- ACHIEVEMENTS TAB (50 ACHIEVEMENTS) -->
+      <!-- ACHIEVEMENTS TAB -->
       <div class="overlay" id="achOverlay">
         <div class="card">
           <div class="brand-kicker">Milestones · Gita × Stoicism</div>
@@ -707,7 +705,7 @@
         </div>
       </div>
 
-      <!-- 10 GITA THEMES PICKER -->
+      <!-- GITA THEMES PICKER -->
       <div class="overlay" id="themesOverlay">
         <div class="card">
           <div class="brand-kicker">Saved Automatically</div>
@@ -715,6 +713,93 @@
           <div class="subtitle">10 crystalline worlds — your last theme persists</div>
           <div class="theme-grid" id="themeGrid"></div>
           <button type="button" class="btn-primary" id="closeThemesBtn">Done</button>
+        </div>
+      </div>
+
+      <!-- AUDIO MIXER OVERLAY -->
+      <div class="overlay" id="audioOverlay">
+        <div class="card">
+          <div class="brand-kicker">Spatial Web Audio Engine</div>
+          <div class="title-lg" style="font-size:1.52rem;">AUDIO MIXER</div>
+          <div class="subtitle">Saved automatically · Best with headphones</div>
+
+          <div class="audio-list">
+            <div class="audio-row" id="audRowMaster">
+              <div class="audio-row-top">
+                <div class="audio-row-info">
+                  <div class="audio-row-title">Master Sound</div>
+                  <div class="audio-row-desc">Turn all game audio on or off</div>
+                </div>
+                <button type="button" class="audio-toggle" id="audMasterToggle">ON</button>
+              </div>
+              <div class="audio-slider-wrap">
+                <input type="range" class="audio-slider" id="audMasterSlider" min="0" max="100" value="85" />
+                <span class="audio-pct" id="audMasterVal">85%</span>
+              </div>
+            </div>
+
+            <div class="audio-row" id="audRowMusic">
+              <div class="audio-row-top">
+                <div class="audio-row-info">
+                  <div class="audio-row-title">Game Music</div>
+                  <div class="audio-row-desc">Tanpura drone, pulse &amp; pentatonic melody</div>
+                </div>
+                <button type="button" class="audio-toggle" id="audMusicToggle">ON</button>
+              </div>
+              <div class="audio-slider-wrap">
+                <input type="range" class="audio-slider" id="audMusicSlider" min="0" max="100" value="55" />
+                <span class="audio-pct" id="audMusicVal">55%</span>
+              </div>
+            </div>
+
+            <div class="audio-row" id="audRowSfx">
+              <div class="audio-row-top">
+                <div class="audio-row-info">
+                  <div class="audio-row-title">Action Sounds</div>
+                  <div class="audio-row-desc">Steps, swipes, jumps, slides, turns &amp; power-ups</div>
+                </div>
+                <button type="button" class="audio-toggle" id="audSfxToggle">ON</button>
+              </div>
+              <div class="audio-slider-wrap">
+                <input type="range" class="audio-slider" id="audSfxSlider" min="0" max="100" value="90" />
+                <span class="audio-pct" id="audSfxVal">90%</span>
+              </div>
+            </div>
+
+            <div class="audio-row" id="audRowAmb">
+              <div class="audio-row-top">
+                <div class="audio-row-info">
+                  <div class="audio-row-title">Surroundings</div>
+                  <div class="audio-row-desc">Corridor wind rush &amp; distant temple bells</div>
+                </div>
+                <button type="button" class="audio-toggle" id="audAmbToggle">ON</button>
+              </div>
+              <div class="audio-slider-wrap">
+                <input type="range" class="audio-slider" id="audAmbSlider" min="0" max="100" value="55" />
+                <span class="audio-pct" id="audAmbVal">55%</span>
+              </div>
+            </div>
+
+            <div class="audio-row" id="audRowObs">
+              <div class="audio-row-top">
+                <div class="audio-row-info">
+                  <div class="audio-row-title">Obstacle Audio</div>
+                  <div class="audio-row-desc">Stereo lane hums, fire crackle, turn cues &amp; whoosh</div>
+                </div>
+                <button type="button" class="audio-toggle" id="audObsToggle">ON</button>
+              </div>
+              <div class="audio-slider-wrap">
+                <input type="range" class="audio-slider" id="audObsSlider" min="0" max="100" value="72" />
+                <span class="audio-pct" id="audObsVal">72%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:9px;">
+            <button type="button" class="btn-secondary accent" id="audTestBtn">Test Glass &amp; Bell</button>
+            <button type="button" class="btn-secondary" id="audResetBtn">Reset Mix</button>
+          </div>
+          <button type="button" class="btn-primary" id="closeAudioBtn">Done</button>
         </div>
       </div>
     </div>
@@ -742,7 +827,6 @@
 
       // ============================================================
       // 2. ALL 18 CHAPTERS — ~1 LESSON PER 2 AVERAGE RUNS (100 PTS EACH)
-      // Mastery = (totalRuns * 25) + totalOrbs | Avg ~25 orbs/run ≈ 50 pts/run
       // ============================================================
       var MAX_MASTERY_PTS = 1700;
       var TEACHINGS = [
@@ -811,7 +895,7 @@
           stoic: 'Carry out your duty without letting station or power go to your head; stay grounded and remember the scale of the whole.', stoicRef: 'Marcus Aurelius, Meditations 6.30',
           realLife: 'Wins puff up pride into entitlement; losses shrink focus into despair. Both happen when you zoom in too tightly on yourself and lose wider perspective.',
           steps: ['Run the "5-Year Zoom-Out": will today’s slight or stumble matter five years from now?', 'When praised or promoted, immediately credit one person or circumstance that helped.', 'Step into today’s brave move even when you cannot see the whole map ahead.'],
-          question: 'Does my current stress genuinely deserve this much scale—or am I zoomed in too close?' },
+          question: 'Does my current stress deserve this much scale—or am I zoomed in too close?' },
         { id: 't12', ch: 12, sanskrit: 'Bhakti Yoga', reqPts: 1100, theme: 'Strength Looks Like Kindness',
           gita: 'One who is free from malice, a kind and non-envious friend to all beings, steady in composure, is deeply dear.', gitaRef: 'Bhagavad Gita 12.13–14',
           stoic: 'Kindness is invincible when genuine—not ironic or fake; anger and complaining are weakness, not strength.', stoicRef: 'Marcus Aurelius, Meditations 11.18',
@@ -857,7 +941,7 @@
       ];
 
       // ============================================================
-      // 3. 50 ACHIEVEMENTS
+      // 3. 50 ACHIEVEMENTS, POWER META, TUTORIAL & GATE PAIRS
       // ============================================================
       var ACHIEVEMENTS = [
         { id: 'a01', cat: 'Runs', icon: '✦', title: 'First Step', desc: 'Complete 1 run.' },
@@ -924,22 +1008,22 @@
       var TUTORIAL_STEPS = [
         { scene: 'welcome', kicker: 'TUTORIAL · 1 OF 6', pill: 'SWIPE, DRAG OR ARROW KEYS', title: 'Welcome to RATHA',
           body: 'Sprint down a reflective crystal corridor uniting <strong>Bhagavad Gita</strong> &amp; <strong>Stoic</strong> wisdom. Build <strong>Equanimity</strong>, unlock <strong>18 practical chapters</strong> (~1 per 2 runs), and earn <strong>50 trophies</strong>.',
-          keys: ['Mobile: Swipe', 'PC: Drag or ← → ↑ ↓', 'M: Mute'] },
+          keys: ['Mobile: Swipe', 'PC: Drag or ← → ↑ ↓', 'M / 🔊: Sound'] },
         { scene: 'moha', kicker: 'TUTORIAL · 2 OF 6', pill: '← SWIPE LEFT / RIGHT →', title: 'Dodge Moha Pillars',
-          body: 'Tall obsidian-crystal <strong>Moha (Ego) Pillars</strong> block an entire lane from floor to sky. Switch early into an open lane — or vault straight over them with <strong>Hanuman Leap</strong>.',
+          body: 'Tall obsidian-crystal <strong>Moha (Ego) Pillars</strong> emit a deep hum in their lane. Switch early into an open lane — or vault straight over them with <strong>Hanuman Leap</strong>.',
           keys: ['Swipe Left / Right', 'A / D Keys', 'Near-Miss = +15 pts'] },
         { scene: 'krodha', kicker: 'TUTORIAL · 3 OF 6', pill: '↑ SWIPE UP TO JUMP', title: 'Jump Krodha Barriers',
-          body: 'Wide blazing <strong>Krodha (Anger) Barriers</strong> sit low across the lane with bright <strong>UP ↑↑</strong> arrows. Jump over the crystal spikes and scoop the orb arc above.',
+          body: 'Wide blazing <strong>Krodha (Anger) Barriers</strong> crackle with ember hiss and show bright <strong>UP ↑↑</strong> arrows. Jump over the crystal spikes and scoop the orb arc above.',
           keys: ['Swipe Up', 'W / ↑ / Space', '↓ Mid-Air = Fast Drop'] },
         { scene: 'maya', kicker: 'TUTORIAL · 4 OF 6', pill: '↓ SWIPE DOWN TO SLIDE', title: 'Slide Under Maya Beams',
-          body: 'Massive frosted-glass <strong>Maya (Illusion) Beams</strong> hang low with glowing hazard lips and <strong>DOWN ↓↓</strong> arrows. Slide straight through the bright gap underneath.',
+          body: 'Massive frosted-glass <strong>Maya (Illusion) Beams</strong> ring with shimmering chime tones and <strong>DOWN ↓↓</strong> arrows. Slide straight through the bright gap underneath.',
           keys: ['Swipe Down', 'S / ↓ Key', 'Low Orbs Inside Gap'] },
         { scene: 'turn', kicker: 'TUTORIAL · 5 OF 6', pill: '← LEFT & RIGHT → 90° TURNS', title: 'Left & Right 90° Turns',
-          body: 'When the big <strong>◀ TURN LEFT</strong> or <strong>TURN RIGHT ▶</strong> banner flashes, swipe that direction, press <strong>← / →</strong>, OR <strong>tap the banner</strong> directly! Early inputs automatically lock in (turns green ✓) and sweep you around the corner.',
+          body: 'Listen for the stereo turn chime and watch the big <strong>◀ TURN LEFT</strong> / <strong>TURN RIGHT ▶</strong> banner. Swipe, press <strong>← / →</strong>, OR <strong>tap the banner</strong> directly! Early inputs lock in green ✓.',
           keys: ['Early Input Locks In ✓', 'Banner Is Tappable!', '+80 Bonus per Turn'] },
-        { scene: 'powers', kicker: 'TUTORIAL · 6 OF 6', pill: '6 POWER-UPS & GLASS GATES', title: 'Sky Flight, Board & Gates',
-          body: 'Shatter <strong>DUTY / CONTROL</strong> stained-glass panes for <strong>+22% Calm</strong>. Grab <strong>Garuda Wings</strong> (fly), <strong>Hanuman Boots</strong> (mega jump), <strong>Surya Board</strong> (crash-proof), <strong>Tejas 2×</strong>, <strong>Magnet</strong>, and <strong>Shield</strong>.',
-          keys: ['Live HUD Timers', '10 Saved Themes', '50 Achievements'] }
+        { scene: 'powers', kicker: 'TUTORIAL · 6 OF 6', pill: '6 POWER-UPS & AUDIO MIXER', title: 'Sky Flight, Board & Sound',
+          body: 'Shatter <strong>DUTY / CONTROL</strong> stained-glass panes for <strong>+22% Calm</strong>. Grab <strong>Garuda Wings</strong>, <strong>Hanuman Boots</strong>, <strong>Surya Board</strong>, <strong>Tejas 2×</strong>, <strong>Magnet</strong>, and <strong>Shield</strong>. Open <strong>♫</strong> anytime to mix Music, SFX, Surroundings &amp; Obstacles.',
+          keys: ['4-Bus Audio Mixer', '10 Saved Themes', '50 Achievements'] }
       ];
 
       var GATE_PAIRS = [
@@ -951,24 +1035,37 @@
       ];
 
       // ============================================================
-      // 4. PERSISTENCE (v3 with migration)
+      // 4. PERSISTENCE (v3 + Full 4-Bus Audio Preferences)
       // ============================================================
       var SAVE_KEY = 'ratha_save_v3';
       var THEME_KEY = 'ratha_last_theme';
       var TUT_KEY = 'ratha_tutorial_v4_seen';
 
+      var DEFAULT_AUDIO = {
+        master: true, music: true, sfx: true, amb: true, obs: true,
+        masterVol: 0.85, musicVol: 0.55, sfxVol: 0.9, ambVol: 0.55, obsVol: 0.72
+      };
+
       function safeGetItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function cloneDefaultAudio() {
+        return {
+          master: DEFAULT_AUDIO.master, music: DEFAULT_AUDIO.music, sfx: DEFAULT_AUDIO.sfx, amb: DEFAULT_AUDIO.amb, obs: DEFAULT_AUDIO.obs,
+          masterVol: DEFAULT_AUDIO.masterVol, musicVol: DEFAULT_AUDIO.musicVol, sfxVol: DEFAULT_AUDIO.sfxVol, ambVol: DEFAULT_AUDIO.ambVol, obsVol: DEFAULT_AUDIO.obsVol
+        };
+      }
 
       function loadSave() {
         var lastTheme = safeGetItem(THEME_KEY) || 'kurukshetra';
         var base = {
           bestScore: 0, bestDist: 0, totalOrbs: 0, totalRuns: 0, totalDist: 0,
           totalTurns: 0, totalGatesGood: 0, totalNearMiss: 0, totalShatters: 0, totalSaves: 0,
-          bestMult: 1, maxSattvaHold: 0,
+          bestMult: 1, maxSattvaHold: 0, bestRunOrbs: 0, bestRunTurns: 0, bestRunGates: 0, peakSattva: 55,
           powerTypesUsed: [], themesTried: [lastTheme],
           unlockedIds: ['t1'], achIds: [],
-          muted: false, themeId: lastTheme
+          muted: false, themeId: lastTheme,
+          audio: cloneDefaultAudio()
         };
         try {
           var raw = JSON.parse(safeGetItem(SAVE_KEY) || safeGetItem('ratha_save_v2') || safeGetItem('ratha_save_v1') || 'null');
@@ -985,18 +1082,39 @@
             base.totalSaves = Number(raw.totalSaves) || 0;
             base.bestMult = Math.max(1, Number(raw.bestMult) || 1);
             base.maxSattvaHold = Number(raw.maxSattvaHold) || 0;
+            base.bestRunOrbs = Number(raw.bestRunOrbs) || 0;
+            base.bestRunTurns = Number(raw.bestRunTurns) || 0;
+            base.bestRunGates = Number(raw.bestRunGates) || 0;
+            base.peakSattva = Number(raw.peakSattva) || 55;
             base.powerTypesUsed = Array.isArray(raw.powerTypesUsed) ? raw.powerTypesUsed.slice() : [];
             base.themesTried = Array.isArray(raw.themesTried) && raw.themesTried.length ? raw.themesTried.slice() : [raw.themeId || lastTheme];
             base.achIds = Array.isArray(raw.achIds) ? raw.achIds.slice() : [];
-            base.muted = Boolean(raw.muted);
             base.themeId = raw.themeId || lastTheme;
+            if (raw.audio && typeof raw.audio === 'object') {
+              base.audio.master = raw.audio.master !== undefined ? Boolean(raw.audio.master) : !raw.muted;
+              base.audio.music = raw.audio.music !== undefined ? Boolean(raw.audio.music) : true;
+              base.audio.sfx = raw.audio.sfx !== undefined ? Boolean(raw.audio.sfx) : true;
+              base.audio.amb = raw.audio.amb !== undefined ? Boolean(raw.audio.amb) : true;
+              base.audio.obs = raw.audio.obs !== undefined ? Boolean(raw.audio.obs) : true;
+              ['masterVol', 'musicVol', 'sfxVol', 'ambVol', 'obsVol'].forEach(function (k) {
+                var v = Number(raw.audio[k]);
+                if (!isNaN(v) && v >= 0 && v <= 1) base.audio[k] = v;
+              });
+            } else {
+              base.audio.master = !raw.muted;
+            }
+            base.muted = !base.audio.master;
           }
         } catch (e) {}
         return base;
       }
 
       var saveData = loadSave();
-      function persistSave() { safeSetItem(SAVE_KEY, JSON.stringify(saveData)); safeSetItem(THEME_KEY, saveData.themeId); }
+      function persistSave() {
+        saveData.muted = !saveData.audio.master;
+        safeSetItem(SAVE_KEY, JSON.stringify(saveData));
+        safeSetItem(THEME_KEY, saveData.themeId);
+      }
       function getMasteryPts(runs, orbs) { return (Number(runs) || 0) * 25 + (Number(orbs) || 0); }
 
       function getSequentialUnlockedCount() {
@@ -1050,81 +1168,482 @@
       }
 
       // ============================================================
-      // 5. WEB AUDIO SYNTH (Glass Shatter, Turns, Power-Ups, Trophies)
+      // 5. PROFESSIONAL 4-BUS SPATIAL WEB AUDIO ENGINE
+      // Master Limiter -> [Music | Action SFX | Surroundings | Obstacles]
       // ============================================================
-      var audioCtx = null, orbComboPitch = 0, lastOrbTime = 0, lastPingTime = 0;
+      var audioEngine = (function () {
+        var ctx = null, noiseBuf = null, started = false, isHidden = false, isDucked = false;
+        var masterGain = null, comp = null;
+        var buses = { music: null, sfx: null, amb: null, obs: null };
+        var loops = {};
+        var seqTimer = 0, seqStep = 0, bellTimer = 4.5, lastOrbTime = 0, orbComboPitch = 0, lastPingTime = 0;
 
-      function ensureAudio() {
-        if (saveData.muted) return null;
-        if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-        return audioCtx;
-      }
-      function playTone(freq, dur, type, vol, slideTo, delay) {
-        var ctx = ensureAudio(); if (!ctx) return;
-        var t0 = ctx.currentTime + (delay || 0), osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t0);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-        gain.gain.setValueAtTime(0.0001, t0); gain.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
-      }
-      function playNoiseBurst(dur, filterType, freq, Q, vol) {
-        var ctx = ensureAudio(); if (!ctx) return;
-        var now = ctx.currentTime, len = Math.floor(ctx.sampleRate * dur);
-        var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
-        var src = ctx.createBufferSource(); src.buffer = buf;
-        var filt = ctx.createBiquadFilter(); filt.type = filterType; filt.frequency.value = freq; filt.Q.value = Q || 1.2;
-        var g = ctx.createGain(); g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start(now);
-      }
+        // Raag Bhupali / peaceful pentatonic scale (C3, D3, E3, G3, A3, C4, D4, E4, G4, A4, C5)
+        var RAGA_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+        function clampPan(v) { return Math.max(-0.92, Math.min(0.92, v || 0)); }
+        function laneToPan(lane) { return clampPan((Number(lane) || 0) * 0.72); }
+
+        function createPanner(pan) {
+          if (ctx && typeof ctx.createStereoPanner === 'function') {
+            var p = ctx.createStereoPanner();
+            p.pan.value = clampPan(pan);
+            return p;
+          }
+          return null;
+        }
+
+        function connectBus(node, busKey, pan) {
+          var dest = buses[busKey] || masterGain;
+          if (!dest) return;
+          var pNode = (pan !== undefined && pan !== null) ? createPanner(pan) : null;
+          if (pNode) { node.connect(pNode); pNode.connect(dest); }
+          else { node.connect(dest); }
+        }
+
+        function makeNoiseBuffer(ac) {
+          var len = ac.sampleRate * 2;
+          var buf = ac.createBuffer(1, len, ac.sampleRate);
+          var data = buf.getChannelData(0);
+          var lastOut = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            // Warm pink-ish blend so wind & fire sound silky, not harsh static
+            lastOut = (lastOut + 0.04 * white) / 1.04;
+            data[i] = (lastOut * 2.4 + white * 0.35) * 0.7;
+          }
+          return buf;
+        }
+
+        function init() {
+          if (ctx) return ctx;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+
+          // Master Dynamics Compressor prevents distortion during big shatters/bells
+          comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 18;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.16;
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(comp);
+          comp.connect(ctx.destination);
+
+          buses.music = ctx.createGain(); buses.music.connect(masterGain);
+          buses.sfx = ctx.createGain();   buses.sfx.connect(masterGain);
+          buses.amb = ctx.createGain();   buses.amb.connect(masterGain);
+          buses.obs = ctx.createGain();   buses.obs.connect(masterGain);
+
+          noiseBuf = makeNoiseBuffer(ctx);
+          buildContinuousLoops();
+          syncVolumes(false);
+          return ctx;
+        }
+
+        function buildContinuousLoops() {
+          if (started || !ctx) return;
+          started = true;
+
+          // 1) Surrounding Corridor Wind Loop
+          var windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+          var windFilt = ctx.createBiquadFilter(); windFilt.type = 'bandpass'; windFilt.frequency.value = 340; windFilt.Q.value = 0.7;
+          var windGain = ctx.createGain(); windGain.gain.value = 0.0001;
+          windSrc.connect(windFilt); windFilt.connect(windGain); windGain.connect(buses.amb);
+          windSrc.start();
+          loops.wind = { filt: windFilt, gain: windGain };
+
+          // 2) Tanpura Drone Bed (Sa - Pa - Sa through warm breathing lowpass)
+          var droneFilt = ctx.createBiquadFilter(); droneFilt.type = 'lowpass'; droneFilt.frequency.value = 420; droneFilt.Q.value = 1.1;
+          var droneGain = ctx.createGain(); droneGain.gain.value = 0.0001;
+          droneFilt.connect(droneGain); droneGain.connect(buses.music);
+          var freqs = [130.81, 196.00, 261.63];
+          freqs.forEach(function (f, idx) {
+            var o = ctx.createOscillator();
+            o.type = idx === 0 ? 'triangle' : 'sine';
+            o.frequency.value = f + (idx === 2 ? 0.28 : 0); // subtle living beat
+            var og = ctx.createGain();
+            og.gain.value = idx === 0 ? 0.36 : (idx === 1 ? 0.22 : 0.16);
+            o.connect(og); og.connect(droneFilt);
+            o.start();
+          });
+          loops.drone = { filt: droneFilt, gain: droneGain };
+
+          // 3) Proximity Moha Pillar Hum (Stereo panned deep crystal drone)
+          var mohaOsc = ctx.createOscillator(); mohaOsc.type = 'sawtooth'; mohaOsc.frequency.value = 78;
+          var mohaFilt = ctx.createBiquadFilter(); mohaFilt.type = 'lowpass'; mohaFilt.frequency.value = 190;
+          var mohaGain = ctx.createGain(); mohaGain.gain.value = 0.0001;
+          var mohaPan = createPanner(0);
+          mohaOsc.connect(mohaFilt); mohaFilt.connect(mohaGain);
+          if (mohaPan) { mohaGain.connect(mohaPan); mohaPan.connect(buses.obs); } else mohaGain.connect(buses.obs);
+          mohaOsc.start();
+          loops.moha = { osc: mohaOsc, filt: mohaFilt, gain: mohaGain, pan: mohaPan };
+
+          // 4) Proximity Krodha Ember Crackle / Fire Rush (Stereo panned filtered noise)
+          var fireSrc = ctx.createBufferSource(); fireSrc.buffer = noiseBuf; fireSrc.loop = true;
+          var fireFilt = ctx.createBiquadFilter(); fireFilt.type = 'bandpass'; fireFilt.frequency.value = 920; fireFilt.Q.value = 1.6;
+          var fireGain = ctx.createGain(); fireGain.gain.value = 0.0001;
+          var firePan = createPanner(0);
+          fireSrc.connect(fireFilt); fireFilt.connect(fireGain);
+          if (firePan) { fireGain.connect(firePan); firePan.connect(buses.obs); } else fireGain.connect(buses.obs);
+          fireSrc.start();
+          loops.fire = { filt: fireFilt, gain: fireGain, pan: firePan };
+
+          // 5) Proximity Maya Frosted Glass Shimmer (Stereo panned crystalline ring)
+          var mayaOsc = ctx.createOscillator(); mayaOsc.type = 'sine'; mayaOsc.frequency.value = 660;
+          var mayaOsc2 = ctx.createOscillator(); mayaOsc2.type = 'sine'; mayaOsc2.frequency.value = 995;
+          var mayaGain = ctx.createGain(); mayaGain.gain.value = 0.0001;
+          var mayaPan = createPanner(0);
+          mayaOsc.connect(mayaGain); mayaOsc2.connect(mayaGain);
+          if (mayaPan) { mayaGain.connect(mayaPan); mayaPan.connect(buses.obs); } else mayaGain.connect(buses.obs);
+          mayaOsc.start(); mayaOsc2.start();
+          loops.maya = { osc: mayaOsc, osc2: mayaOsc2, gain: mayaGain, pan: mayaPan };
+
+          // 6) Active Power-Up Beds (Garuda Jet Wind + Surya Hoverboard Hum)
+          var jetSrc = ctx.createBufferSource(); jetSrc.buffer = noiseBuf; jetSrc.loop = true;
+          var jetFilt = ctx.createBiquadFilter(); jetFilt.type = 'bandpass'; jetFilt.frequency.value = 820; jetFilt.Q.value = 0.9;
+          var jetGain = ctx.createGain(); jetGain.gain.value = 0.0001;
+          jetSrc.connect(jetFilt); jetFilt.connect(jetGain); jetGain.connect(buses.sfx);
+          jetSrc.start();
+          loops.jet = { filt: jetFilt, gain: jetGain };
+
+          var boardOsc = ctx.createOscillator(); boardOsc.type = 'triangle'; boardOsc.frequency.value = 112;
+          var boardFilt = ctx.createBiquadFilter(); boardFilt.type = 'lowpass'; boardFilt.frequency.value = 280;
+          var boardGain = ctx.createGain(); boardGain.gain.value = 0.0001;
+          boardOsc.connect(boardFilt); boardFilt.connect(boardGain); boardGain.connect(buses.sfx);
+          boardOsc.start();
+          loops.board = { osc: boardOsc, gain: boardGain };
+        }
+
+        function unlock() {
+          var ac = init();
+          if (ac && ac.state === 'suspended' && !isHidden) {
+            ac.resume().catch(function () {});
+          }
+          syncVolumes(isDucked);
+          return ac;
+        }
+
+        function syncVolumes(ducked) {
+          isDucked = Boolean(ducked);
+          if (!ctx || !masterGain) return;
+          var now = ctx.currentTime;
+          var a = saveData.audio;
+          var mTarget = (a.master && !isHidden) ? Math.max(0.0001, a.masterVol) : 0.0001;
+          var duckMul = isDucked ? 0.34 : 1.0;
+
+          masterGain.gain.setTargetAtTime(mTarget, now, 0.04);
+          buses.music.gain.setTargetAtTime(a.music ? Math.max(0.0001, a.musicVol * duckMul) : 0.0001, now, 0.05);
+          buses.sfx.gain.setTargetAtTime(a.sfx ? Math.max(0.0001, a.sfxVol) : 0.0001, now, 0.03);
+          buses.amb.gain.setTargetAtTime(a.amb ? Math.max(0.0001, a.ambVol * duckMul) : 0.0001, now, 0.06);
+          buses.obs.gain.setTargetAtTime(a.obs ? Math.max(0.0001, a.obsVol * (isDucked ? 0.15 : 1.0)) : 0.0001, now, 0.04);
+        }
+
+        function suspendIfHidden(hidden) {
+          isHidden = Boolean(hidden);
+          if (!ctx) return;
+          if (isHidden) {
+            syncVolumes(true);
+            try { ctx.suspend().catch(function () {}); } catch (e) {}
+          } else {
+            try { ctx.resume().catch(function () {}); } catch (e) {}
+            syncVolumes(isDucked);
+          }
+        }
+
+        function silenceWorld() {
+          if (!ctx || !started) return;
+          var now = ctx.currentTime;
+          if (loops.wind) loops.wind.gain.gain.setTargetAtTime(0.0001, now, 0.15);
+          if (loops.drone) loops.drone.gain.gain.setTargetAtTime(0.0001, now, 0.25);
+          if (loops.moha) loops.moha.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+          if (loops.fire) loops.fire.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+          if (loops.maya) loops.maya.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+          if (loops.jet) loops.jet.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+          if (loops.board) loops.board.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+        }
+
+        function triggerTabla(accented) {
+          if (!ctx || !saveData.audio.master || !saveData.audio.music) return;
+          var now = ctx.currentTime;
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(accented ? 128 : 172, now);
+          o.frequency.exponentialRampToValueAtTime(accented ? 62 : 108, now + 0.12);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(accented ? 0.14 : 0.075, now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+          o.connect(g); g.connect(buses.music);
+          o.start(now); o.stop(now + 0.19);
+        }
+
+        function triggerDistantBell() {
+          if (!ctx || !saveData.audio.master || !saveData.audio.amb) return;
+          var pan = (Math.random() - 0.5) * 1.4;
+          var base = Math.random() < 0.5 ? 523.25 : 392.00;
+          playToneBus('amb', base, 2.2, 'sine', 0.036, 0, 0, pan);
+          playToneBus('amb', base * 2.02, 1.4, 'sine', 0.015, 0, 0, pan);
+          playToneBus('amb', base * 2.98, 0.9, 'triangle', 0.009, 0, 0, pan);
+        }
+
+        function playToneBus(busKey, freq, dur, type, vol, slideTo, delay, pan) {
+          if (!ctx || !saveData.audio.master) return;
+          if (!saveData.audio[busKey]) return;
+          var t0 = ctx.currentTime + (delay || 0);
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          if (slideTo && slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g); connectBus(g, busKey, pan);
+          osc.start(t0); osc.stop(t0 + dur + 0.03);
+        }
+
+        function playNoiseBus(busKey, dur, filterType, freq, Q, vol, pan) {
+          if (!ctx || !noiseBuf || !saveData.audio.master) return;
+          if (!saveData.audio[busKey]) return;
+          var now = ctx.currentTime;
+          var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+          var filt = ctx.createBiquadFilter(); filt.type = filterType; filt.frequency.value = freq; filt.Q.value = Q || 1.2;
+          var g = ctx.createGain(); g.gain.setValueAtTime(vol || 0.12, now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          src.connect(filt); filt.connect(g); connectBus(g, busKey, pan);
+          src.start(now, Math.random() * 0.8, dur + 0.02);
+        }
+
+        // Real-time spatial audio modulation called every frame
+        function updateContinuous(dt, st) {
+          if (!ctx || !started) return;
+          var now = ctx.currentTime;
+
+          // On menu/tutorial/themes/vault keep gentle calm ambience only
+          if (st.mode !== 'play') {
+            var menuCalm = (st.mode === 'menu' || st.mode === 'tutorial' || st.mode === 'themes');
+            loops.wind.gain.gain.setTargetAtTime(menuCalm ? 0.045 : 0.0001, now, 0.25);
+            loops.wind.filt.frequency.setTargetAtTime(280, now, 0.3);
+            loops.drone.gain.gain.setTargetAtTime(menuCalm ? 0.14 : 0.06, now, 0.3);
+            loops.drone.filt.frequency.setTargetAtTime(320, now, 0.3);
+            loops.moha.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            loops.fire.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            loops.maya.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            loops.jet.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            loops.board.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            return;
+          }
+
+          var speedNorm = Math.max(0, Math.min(1, (st.speed - 28) / 36));
+          var sattvaNorm = st.sattva / 100;
+
+          // Corridor wind scales smoothly with velocity + sky flight
+          loops.wind.filt.frequency.setTargetAtTime(260 + speedNorm * 620 + (st.jetpackTimer > 0 ? 480 : 0), now, 0.08);
+          loops.wind.gain.gain.setTargetAtTime(0.08 + speedNorm * 0.12 + (st.jetpackTimer > 0 ? 0.08 : 0), now, 0.08);
+
+          // Tanpura drone brightens as Equanimity rises
+          loops.drone.filt.frequency.setTargetAtTime(260 + sattvaNorm * 560, now, 0.12);
+          loops.drone.gain.gain.setTargetAtTime(0.18 + sattvaNorm * 0.08, now, 0.12);
+
+          // Garuda jetpack wind & Surya hoverboard hum
+          loops.jet.gain.gain.setTargetAtTime(st.jetpackTimer > 0 ? 0.22 : 0.0001, now, 0.06);
+          loops.jet.filt.frequency.setTargetAtTime(720 + Math.sin(now * 9) * 180, now, 0.06);
+          loops.board.gain.gain.setTargetAtTime(st.hoverboardTimer > 0 ? 0.11 : 0.0001, now, 0.06);
+          loops.board.osc.frequency.setTargetAtTime(104 + speedNorm * 42 + Math.sin(now * 6) * 5, now, 0.06);
+
+          // Procedural rhythmic music pulse (scales gently with speed)
+          var stepInterval = Math.max(0.19, 0.29 - speedNorm * 0.08);
+          seqTimer -= dt;
+          if (seqTimer <= 0) {
+            seqTimer = stepInterval;
+            var pat = [0, -1, 2, -1, 4, 2, -1, 3, 5, -1, 4, -1, 2, 1, -1, 0];
+            var idx = seqStep % pat.length;
+            var noteIdx = pat[idx];
+            if (idx % 4 === 0) triggerTabla(idx === 0 || idx === 8);
+            else if (idx === 6 || idx === 14) triggerTabla(false);
+            if (noteIdx >= 0 && (st.sattva >= 30 || idx % 2 === 0)) {
+              var nFreq = RAGA_NOTES[noteIdx + (st.sattva >= 75 ? 2 : 0)];
+              playToneBus('music', nFreq, 0.42, 'sine', 0.048, 0, 0, Math.sin(seqStep * 0.8) * 0.45);
+              if (idx === 0 && st.sattva >= 65) playToneBus('music', nFreq * 0.5, 0.65, 'triangle', 0.032, 0, 0, 0);
+            }
+            seqStep++;
+          }
+
+          // Distant atmospheric temple bells in stereo
+          bellTimer -= dt;
+          if (bellTimer <= 0) {
+            bellTimer = 7.5 + Math.random() * 6.5;
+            triggerDistantBell();
+          }
+
+          // Proximity Stereo Obstacle Hum Tracking (nearest obstacle of each type within z=48)
+          var bestMoha = null, bestFire = null, bestMaya = null;
+          for (var i = 0; i < st.obstacles.length; i++) {
+            var o = st.obstacles[i];
+            if (o.shattered || o.z < 0 || o.z > 48) continue;
+            if (o.type === 'monolith' && (!bestMoha || o.z < bestMoha.z)) bestMoha = o;
+            else if (o.type === 'low' && (!bestFire || o.z < bestFire.z)) bestFire = o;
+            else if (o.type === 'high' && (!bestMaya || o.z < bestMaya.z)) bestMaya = o;
+          }
+
+          if (bestMoha && st.jetpackTimer <= 0) {
+            var mp = Math.pow(1 - bestMoha.z / 48, 1.7);
+            loops.moha.gain.gain.setTargetAtTime(mp * 0.14, now, 0.04);
+            loops.moha.filt.frequency.setTargetAtTime(140 + mp * 260, now, 0.04);
+            if (loops.moha.pan) loops.moha.pan.pan.setTargetAtTime(laneToPan(bestMoha.lane - st.playerX * 0.4), now, 0.05);
+          } else loops.moha.gain.gain.setTargetAtTime(0.0001, now, 0.06);
+
+          if (bestFire && st.jetpackTimer <= 0) {
+            var fp = Math.pow(1 - bestFire.z / 48, 1.6);
+            loops.fire.gain.gain.setTargetAtTime(fp * 0.16, now, 0.04);
+            loops.fire.filt.frequency.setTargetAtTime(640 + fp * 950, now, 0.04);
+            if (loops.fire.pan) loops.fire.pan.pan.setTargetAtTime(laneToPan(bestFire.lane - st.playerX * 0.4), now, 0.05);
+          } else loops.fire.gain.gain.setTargetAtTime(0.0001, now, 0.06);
+
+          if (bestMaya && st.jetpackTimer <= 0) {
+            var yp = Math.pow(1 - bestMaya.z / 48, 1.6);
+            loops.maya.gain.gain.setTargetAtTime(yp * 0.048, now, 0.04);
+            loops.maya.osc.frequency.setTargetAtTime(640 + Math.sin(now * 8) * 18, now, 0.05);
+            if (loops.maya.pan) loops.maya.pan.pan.setTargetAtTime(laneToPan(bestMaya.lane - st.playerX * 0.4), now, 0.05);
+          } else loops.maya.gain.gain.setTargetAtTime(0.0001, now, 0.06);
+        }
+
+        return {
+          unlock: unlock,
+          syncVolumes: syncVolumes,
+          suspendIfHidden: suspendIfHidden,
+          silenceWorld: silenceWorld,
+          updateContinuous: updateContinuous,
+          laneToPan: laneToPan,
+          playToneBus: playToneBus,
+          playNoiseBus: playNoiseBus,
+          getOrbPitch: function () {
+            var now = performance.now();
+            orbComboPitch = (now - lastOrbTime < 680) ? Math.min(7, orbComboPitch + 1) : 0;
+            lastOrbTime = now;
+            return orbComboPitch;
+          },
+          canPingShard: function () {
+            var now = performance.now();
+            if (now - lastPingTime < 85) return false;
+            lastPingTime = now;
+            return true;
+          }
+        };
+      })();
+
+      // Action, UI & Obstacle Foley API
       var sfx = {
-        swap: function () { playNoiseBurst(0.085, 'bandpass', 740, 2.2, 0.06); },
-        lock: function () { playTone(660, 0.1, 'sine', 0.06, 880); },
-        turn: function () { playNoiseBurst(0.24, 'bandpass', 540, 1.4, 0.12); playTone(340, 0.28, 'triangle', 0.08, 680); },
-        jump: function (high) { playTone(high ? 280 : 220, high ? 0.28 : 0.18, 'triangle', high ? 0.1 : 0.08, high ? 780 : 490); },
-        land: function () { playNoiseBurst(0.075, 'lowpass', 300, 1.0, 0.075); },
-        slide: function () { playNoiseBurst(0.14, 'bandpass', 420, 1.8, 0.085); },
-        orb: function () {
-          var now = performance.now(); orbComboPitch = (now - lastOrbTime < 680) ? Math.min(7, orbComboPitch + 1) : 0; lastOrbTime = now;
-          var pent = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
-          playTone(pent[orbComboPitch], 0.22, 'sine', 0.07); playTone(pent[orbComboPitch] * 2.01, 0.11, 'triangle', 0.025);
+        click: function () { audioEngine.unlock(); audioEngine.playToneBus('sfx', 680, 0.05, 'sine', 0.04, 820); },
+        step: function (lane, sneakers) {
+          var pan = audioEngine.laneToPan(lane);
+          audioEngine.playNoiseBus('sfx', 0.045, 'bandpass', sneakers ? 680 : 1240, 2.4, sneakers ? 0.05 : 0.03, pan);
+          if (sneakers) audioEngine.playToneBus('sfx', 110, 0.05, 'sine', 0.045, 72, 0, pan);
         },
-        glassShatter: function (bright) {
-          playNoiseBurst(0.22, 'highpass', bright ? 2600 : 1500, 1.1, bright ? 0.16 : 0.2);
-          var base = bright ? [2340, 2890, 3420, 4120, 4780, 5620] : [1320, 1780, 2240, 2790, 3260];
+        swap: function (dir) { audioEngine.playNoiseBus('sfx', 0.095, 'bandpass', 760, 2.0, 0.075, (dir || 0) * 0.65); },
+        lock: function (dir) { audioEngine.playToneBus('sfx', 660, 0.11, 'sine', 0.07, 920, 0, (dir || 0) * 0.55); },
+        turnCue: function (dir) {
+          var pan = (dir || 0) * 0.85;
+          audioEngine.playToneBus('obs', 880, 0.16, 'triangle', 0.09, 0, 0, pan);
+          audioEngine.playToneBus('obs', 1174.66, 0.24, 'sine', 0.095, 0, 0.12, pan);
+        },
+        turn: function (dir) {
+          var pan = (dir || 0) * 0.8;
+          audioEngine.playNoiseBus('sfx', 0.28, 'bandpass', 560, 1.3, 0.14, pan);
+          audioEngine.playToneBus('sfx', 320, 0.3, 'triangle', 0.085, 680, 0, pan);
+          audioEngine.playToneBus('amb', 261.63, 0.9, 'sine', 0.055, 0, 0.04, pan);
+        },
+        passBy: function (lane, type) {
+          var pan = audioEngine.laneToPan(lane);
+          var freq = type === 'high' ? 1450 : (type === 'low' ? 680 : 380);
+          audioEngine.playNoiseBus('obs', 0.13, 'bandpass', freq, 1.6, 0.09, pan);
+        },
+        jump: function (high) {
+          audioEngine.playToneBus('sfx', high ? 260 : 210, high ? 0.3 : 0.19, 'triangle', high ? 0.11 : 0.085, high ? 820 : 510);
+          if (high) audioEngine.playNoiseBus('sfx', 0.18, 'bandpass', 920, 1.4, 0.06);
+        },
+        land: function (fastDrop, isSuper) {
+          audioEngine.playNoiseBus('sfx', fastDrop ? 0.14 : 0.08, 'lowpass', fastDrop ? 280 : 380, 1.0, fastDrop ? 0.15 : 0.08);
+          audioEngine.playToneBus('sfx', isSuper ? 120 : 95, 0.11, 'sine', fastDrop ? 0.12 : 0.06, 48);
+        },
+        slide: function () { audioEngine.playNoiseBus('sfx', 0.22, 'bandpass', 520, 1.5, 0.09); },
+        orb: function (lane) {
+          var pIdx = audioEngine.getOrbPitch(), pan = audioEngine.laneToPan(lane);
+          var pent = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+          audioEngine.playToneBus('sfx', pent[pIdx], 0.22, 'sine', 0.075, 0, 0, pan);
+          audioEngine.playToneBus('sfx', pent[pIdx] * 2.01, 0.12, 'triangle', 0.028, 0, 0, pan);
+        },
+        glassShatter: function (bright, lane) {
+          var pan = audioEngine.laneToPan(lane || 0);
+          audioEngine.playNoiseBus('sfx', 0.24, 'highpass', bright ? 2400 : 1400, 1.0, bright ? 0.16 : 0.21, pan);
+          var base = bright ? [2340, 2890, 3420, 4120, 4780, 5620] : [1260, 1720, 2180, 2740, 3220];
           for (var i = 0; i < base.length; i++) {
             var f = base[i] * (0.95 + Math.random() * 0.12);
-            playTone(f, 0.13 + Math.random() * 0.18, 'sine', (bright ? 0.045 : 0.036) * (1 - i * 0.09), f * 0.96, i * 0.017);
+            audioEngine.playToneBus('sfx', f, 0.14 + Math.random() * 0.18, 'sine', (bright ? 0.048 : 0.04) * (1 - i * 0.08), f * 0.95, i * 0.017, pan + (Math.random() - 0.5) * 0.45);
           }
-          if (bright) { playTone(523.25, 0.85, 'sine', 0.072, 0, 0.02); playTone(1046.5, 0.5, 'triangle', 0.034, 0, 0.03); }
-          else playTone(145, 0.26, 'sawtooth', 0.07, 88, 0);
+          if (bright) {
+            audioEngine.playToneBus('sfx', 523.25, 0.9, 'sine', 0.08, 0, 0.02, pan);
+            audioEngine.playToneBus('sfx', 783.99, 0.65, 'triangle', 0.04, 0, 0.04, pan);
+          } else {
+            audioEngine.playToneBus('sfx', 142, 0.28, 'sawtooth', 0.08, 82, 0, pan);
+          }
         },
-        shardPing: function () { var now = performance.now(); if (now - lastPingTime < 85) return; lastPingTime = now; playTone(3400 + Math.random() * 2200, 0.06, 'sine', 0.015); },
-        power: function () { playTone(659.25, 0.32, 'sine', 0.08); playTone(880.0, 0.36, 'sine', 0.07, 0, 0.055); playTone(1318.5, 0.44, 'triangle', 0.055, 0, 0.11); },
-        jetpack: function () { playNoiseBurst(0.34, 'bandpass', 1100, 0.8, 0.13); playTone(260, 0.44, 'sawtooth', 0.05, 880); playTone(520, 0.46, 'triangle', 0.06, 1320, 0.06); },
-        ach: function () { playTone(784, 0.22, 'sine', 0.08); playTone(987.77, 0.22, 'sine', 0.08, 0, 0.08); playTone(1174.66, 0.32, 'triangle', 0.085, 0, 0.16); playTone(1567.98, 0.46, 'sine', 0.075, 0, 0.24); },
-        bell: function () { playTone(440, 1.0, 'sine', 0.09); playTone(880, 0.65, 'sine', 0.04); playTone(1318.5, 0.42, 'sine', 0.02); },
-        nearMiss: function () { playTone(980, 0.14, 'sine', 0.035, 1320); },
-        warn: function () { playTone(230, 0.16, 'sawtooth', 0.06, 165); },
-        crash: function () { sfx.glassShatter(false); playTone(115, 0.6, 'sawtooth', 0.11, 38); playTone(80, 0.7, 'sine', 0.12, 28); }
+        shardPing: function (xNorm) {
+          if (!audioEngine.canPingShard()) return;
+          audioEngine.playToneBus('sfx', 3200 + Math.random() * 2400, 0.06, 'sine', 0.018, 0, 0, (xNorm - 0.5) * 1.4);
+        },
+        power: function (type) {
+          if (type === 'jetpack') {
+            audioEngine.playNoiseBus('sfx', 0.35, 'bandpass', 1100, 0.8, 0.14);
+            audioEngine.playToneBus('sfx', 260, 0.45, 'sawtooth', 0.055, 880);
+            audioEngine.playToneBus('sfx', 520, 0.5, 'triangle', 0.065, 1320, 0.06);
+          } else if (type === 'double') {
+            [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { audioEngine.playToneBus('sfx', f, 0.28, 'triangle', 0.065, 0, i * 0.055); });
+          } else if (type === 'sneakers') {
+            audioEngine.playToneBus('sfx', 220, 0.26, 'square', 0.045, 660);
+            audioEngine.playToneBus('sfx', 587.33, 0.34, 'triangle', 0.075, 0, 0.06);
+          } else if (type === 'hoverboard') {
+            audioEngine.playToneBus('sfx', 165, 0.38, 'sawtooth', 0.045, 440);
+            audioEngine.playToneBus('sfx', 659.25, 0.4, 'sine', 0.06, 0, 0.08);
+          } else {
+            audioEngine.playToneBus('sfx', 659.25, 0.32, 'sine', 0.08);
+            audioEngine.playToneBus('sfx', 880.0, 0.36, 'sine', 0.07, 0, 0.055);
+            audioEngine.playToneBus('sfx', 1318.5, 0.44, 'triangle', 0.055, 0, 0.11);
+          }
+        },
+        ach: function () {
+          audioEngine.playToneBus('sfx', 784, 0.22, 'sine', 0.08);
+          audioEngine.playToneBus('sfx', 987.77, 0.22, 'sine', 0.08, 0, 0.08);
+          audioEngine.playToneBus('sfx', 1174.66, 0.32, 'triangle', 0.085, 0, 0.16);
+          audioEngine.playToneBus('sfx', 1567.98, 0.48, 'sine', 0.075, 0, 0.24);
+        },
+        chapterUnlock: function () {
+          [392.0, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { audioEngine.playToneBus('sfx', f, 0.72, 'sine', 0.07, 0, i * 0.09); });
+        },
+        bell: function () {
+          audioEngine.playToneBus('amb', 440, 1.2, 'sine', 0.09);
+          audioEngine.playToneBus('amb', 880, 0.75, 'sine', 0.04);
+          audioEngine.playToneBus('amb', 1318.5, 0.5, 'sine', 0.022);
+        },
+        nearMiss: function (lane) { audioEngine.playToneBus('obs', 980, 0.16, 'sine', 0.045, 1340, 0, audioEngine.laneToPan(lane)); },
+        warn: function () { audioEngine.playToneBus('sfx', 230, 0.16, 'sawtooth', 0.06, 165); },
+        crash: function (lane) {
+          sfx.glassShatter(false, lane || 0);
+          audioEngine.playToneBus('sfx', 115, 0.65, 'sawtooth', 0.11, 38);
+          audioEngine.playToneBus('sfx', 80, 0.75, 'sine', 0.12, 28);
+        },
+        testChord: function () {
+          audioEngine.unlock();
+          sfx.bell();
+          setTimeout(function () { sfx.glassShatter(true, -0.4); }, 200);
+          setTimeout(function () { sfx.turnCue(1); }, 560);
+        }
       };
 
       // ===== END OF PART 1 OF 2 (Reply "Part 2" to finish through </html>) =====
-      // Hydrate extended run-record stats if already present in v3 save
-      (function hydrateExtraStats() {
-        try {
-          var raw = JSON.parse(safeGetItem(SAVE_KEY) || 'null');
-          if (raw && typeof raw === 'object') {
-            saveData.bestRunOrbs = Number(raw.bestRunOrbs) || 0;
-            saveData.bestRunTurns = Number(raw.bestRunTurns) || 0;
-            saveData.bestRunGates = Number(raw.bestRunGates) || 0;
-            saveData.peakSattva = Number(raw.peakSattva) || 55;
-          }
-        } catch (e) {}
-      })();
-
       // ============================================================
       // 6. CANVAS, RESIZE & BIGGER WIDER 3D PERSPECTIVE
       // ============================================================
@@ -1176,7 +1695,8 @@
         score: 0, dist: 0, orbs: 0,
         speed: 31, sattva: 55, mult: 1,
         targetLane: 0, playerX: 0, playerY: 0, vy: 0,
-        grounded: true, slideTimer: 0, pendingSlide: false,
+        grounded: true, slideTimer: 0, pendingSlide: false, fastDropping: false,
+        stepTimer: 0.16,
         squashX: 1, squashY: 1,
         camRoll: 0,
         // 6 Power-up states
@@ -1311,7 +1831,61 @@
       evaluateAchievements(true);
 
       // ============================================================
-      // 9. UI HELPERS, VAULT, ACHIEVEMENTS & TUTORIAL RENDERERS
+      // 9. AUDIO MIXER UI, DUCKING & QUICK MUTE
+      // ============================================================
+      var AUDIO_CONTROLS = [
+        { key: 'master', volKey: 'masterVol', row: 'audRowMaster', tog: 'audMasterToggle', slider: 'audMasterSlider', val: 'audMasterVal' },
+        { key: 'music',  volKey: 'musicVol',  row: 'audRowMusic',  tog: 'audMusicToggle',  slider: 'audMusicSlider',  val: 'audMusicVal' },
+        { key: 'sfx',    volKey: 'sfxVol',    row: 'audRowSfx',    tog: 'audSfxToggle',    slider: 'audSfxSlider',    val: 'audSfxVal' },
+        { key: 'amb',    volKey: 'ambVol',    row: 'audRowAmb',    tog: 'audAmbToggle',    slider: 'audAmbSlider',    val: 'audAmbVal' },
+        { key: 'obs',    volKey: 'obsVol',    row: 'audRowObs',    tog: 'audObsToggle',    slider: 'audObsSlider',    val: 'audObsVal' }
+      ];
+
+      function isDuckedMode(m) {
+        var mode = m || state.mode;
+        return mode === 'pause' || mode === 'over' || mode === 'vault' || mode === 'ach';
+      }
+
+      function syncMuteUI() {
+        var on = Boolean(saveData.audio.master);
+        var mBtn = document.getElementById('muteBtn');
+        var sBtn = document.getElementById('startMuteBtn');
+        mBtn.textContent = on ? '🔊' : '🔇';
+        mBtn.classList.toggle('muted', !on);
+        sBtn.textContent = on ? '🔊' : '🔇';
+        sBtn.classList.toggle('muted-state', !on);
+      }
+
+      function syncAudioMixerUI() {
+        AUDIO_CONTROLS.forEach(function (c) {
+          var enabled = Boolean(saveData.audio[c.key]);
+          var pct = Math.round((Number(saveData.audio[c.volKey]) || 0) * 100);
+          document.getElementById(c.row).classList.toggle('off', !enabled);
+          var togEl = document.getElementById(c.tog);
+          togEl.textContent = enabled ? 'ON' : 'OFF';
+          togEl.classList.toggle('off', !enabled);
+          document.getElementById(c.slider).value = String(pct);
+          document.getElementById(c.val).textContent = pct + '%';
+        });
+        syncMuteUI();
+      }
+
+      function toggleQuickMasterMute() {
+        saveData.audio.master = !saveData.audio.master;
+        persistSave();
+        audioEngine.unlock();
+        audioEngine.syncVolumes(isDuckedMode());
+        syncAudioMixerUI();
+        if (saveData.audio.master) {
+          sfx.click();
+          showMantra('Sound ON', 'good');
+        } else {
+          showMantra('Sound OFF', 'warn');
+        }
+      }
+
+      // ============================================================
+      // 10. UI HELPERS, VAULT, ACHIEVEMENTS & TUTORIAL RENDERERS
       // ============================================================
       var hud = document.getElementById('hud');
       var pwBarsEl = document.getElementById('pwBars');
@@ -1341,7 +1915,7 @@
       }
 
       function showOverlay(id) {
-        ['tutorialOverlay', 'startOverlay', 'pauseOverlay', 'overOverlay', 'vaultOverlay', 'achOverlay', 'themesOverlay'].forEach(function (oid) {
+        ['tutorialOverlay', 'startOverlay', 'pauseOverlay', 'overOverlay', 'vaultOverlay', 'achOverlay', 'themesOverlay', 'audioOverlay'].forEach(function (oid) {
           document.getElementById(oid).classList.toggle('show', oid === id);
         });
       }
@@ -1382,11 +1956,6 @@
         document.getElementById('startAchCount').textContent = saveData.achIds.length + '/50';
         refreshProgressBars();
         syncMuteUI();
-      }
-
-      function syncMuteUI() {
-        document.getElementById('muteBtn').textContent = saveData.muted ? '✕' : '♪';
-        document.getElementById('startMuteBtn').textContent = saveData.muted ? '✕' : '♪';
       }
 
       function updateHUD() {
@@ -1436,7 +2005,7 @@
       }
 
       // ============================================================
-      // 10. UPGRADED ANIMATED TUTORIAL (INCLUDES 90° LEFT & RIGHT TURNS)
+      // 11. ANIMATED TUTORIAL (INCLUDES 90° LEFT & RIGHT TURNS)
       // ============================================================
       var tutCanvas = document.getElementById('tutCanvas'), tctx = tutCanvas.getContext('2d');
       function renderTutorialStep() {
@@ -1451,17 +2020,17 @@
         document.getElementById('tutSkipBotBtn').style.display = state.tutStep < TUTORIAL_STEPS.length - 1 ? 'inline-block' : 'none';
         document.getElementById('tutNextBtn').textContent = state.tutStep === TUTORIAL_STEPS.length - 1 ? 'Play Now →' : 'Next →';
       }
-      function openTutorial(fromScreen) { state._prevOverlay = fromScreen || 'menu'; state.mode = 'tutorial'; state.tutStep = 0; renderTutorialStep(); showOverlay('tutorialOverlay'); }
+      function openTutorial(fromScreen) { state._prevOverlay = fromScreen || 'menu'; state.mode = 'tutorial'; state.tutStep = 0; renderTutorialStep(); audioEngine.syncVolumes(false); showOverlay('tutorialOverlay'); }
       function finishTutorial(startNow) {
         safeSetItem(TUT_KEY, '1');
+        sfx.click();
         if (startNow) resetRun();
-        else { state.mode = (state._prevOverlay === 'pause') ? 'pause' : 'menu'; refreshMenuStats(); showOverlay(state.mode === 'pause' ? 'pauseOverlay' : 'startOverlay'); }
+        else { state.mode = (state._prevOverlay === 'pause') ? 'pause' : 'menu'; audioEngine.syncVolumes(isDuckedMode()); refreshMenuStats(); showOverlay(state.mode === 'pause' ? 'pauseOverlay' : 'startOverlay'); }
       }
       function drawTutorialPreview(tNow) {
         var rect = tutCanvas.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
-        var tw = Math.round(rect.width), th = Math.round(rect.height);
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var tw = Math.round(rect.width), th = Math.round(rect.height), dpr = Math.min(window.devicePixelRatio || 1, 2);
         if (tutCanvas.width !== tw * dpr || tutCanvas.height !== th * dpr) { tutCanvas.width = tw * dpr; tutCanvas.height = th * dpr; }
         tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -1469,147 +2038,102 @@
         bgG.addColorStop(0, rgbStr(activeTheme.skyHigh[1])); bgG.addColorStop(0.5, rgbStr(activeTheme.fogRgb, 0.85)); bgG.addColorStop(1, activeTheme.roadBot);
         tctx.fillStyle = bgG; tctx.fillRect(0, 0, tw, th);
 
-        var hy = th * 0.41, fy = th * 0.85, cx = tw * 0.5, phase = (Math.sin(tNow * 2.4) + 1) * 0.5;
-        var scrollP = (tNow * 0.9) % 1;
+        var hy = th * 0.41, fy = th * 0.85, cx = tw * 0.5, phase = (Math.sin(tNow * 2.4) + 1) * 0.5, scrollP = (tNow * 0.9) % 1;
 
-        // Rotating background mandala
         tctx.save(); tctx.translate(cx, hy); tctx.rotate(tNow * 0.35);
         tctx.strokeStyle = activeTheme.archEdge; tctx.globalAlpha = 0.25; tctx.lineWidth = 1.4;
         tctx.beginPath(); tctx.arc(0, 0, 38, 0, Math.PI * 2); tctx.stroke();
         tctx.beginPath(); tctx.arc(0, 0, 24, 0, Math.PI * 2); tctx.stroke();
         tctx.restore(); tctx.globalAlpha = 1;
 
-        // Perspective corridor road
         tctx.fillStyle = activeTheme.roadTop;
         tctx.beginPath(); tctx.moveTo(tw * 0.32, hy); tctx.lineTo(tw * 0.68, hy); tctx.lineTo(tw * 0.96, fy + 38); tctx.lineTo(tw * 0.04, fy + 38); tctx.closePath(); tctx.fill();
         tctx.strokeStyle = activeTheme.kerb; tctx.lineWidth = 2.4;
         tctx.beginPath(); tctx.moveTo(tw * 0.32, hy); tctx.lineTo(tw * 0.04, fy + 38); tctx.moveTo(tw * 0.68, hy); tctx.lineTo(tw * 0.96, fy + 38); tctx.stroke();
 
-        // Scrolling glass floor seams
         tctx.strokeStyle = activeTheme.archEdge; tctx.globalAlpha = 0.26; tctx.lineWidth = 1;
         for (var g = 0; g < 5; g++) {
-          var gp = (g / 5 + scrollP * 0.2) % 1, gy = hy + (fy + 30 - hy) * (gp * gp);
-          var hw = tw * (0.18 + 0.28 * gp);
+          var gp = (g / 5 + scrollP * 0.2) % 1, gy = hy + (fy + 30 - hy) * (gp * gp), hw = tw * (0.18 + 0.28 * gp);
           tctx.beginPath(); tctx.moveTo(cx - hw, gy); tctx.lineTo(cx + hw, gy); tctx.stroke();
         }
         tctx.globalAlpha = 1;
 
         function miniRunner(rx, ry, slide, lift, flying) {
           tctx.save(); tctx.translate(rx, ry - lift);
-          // Shadow
-          tctx.fillStyle = 'rgba(0,0,0,0.4)';
-          tctx.beginPath(); tctx.ellipse(0, lift + 3, 18 * Math.max(0.4, 1 - lift / 120), 5, 0, 0, Math.PI * 2); tctx.fill();
+          tctx.fillStyle = 'rgba(0,0,0,0.4)'; tctx.beginPath(); tctx.ellipse(0, lift + 3, 18 * Math.max(0.4, 1 - lift / 120), 5, 0, 0, Math.PI * 2); tctx.fill();
           if (flying) {
-            var fl = Math.sin(tNow * 14) * 0.3;
-            tctx.fillStyle = '#38bdf8';
+            var fl = Math.sin(tNow * 14) * 0.3; tctx.fillStyle = '#38bdf8';
             tctx.beginPath(); tctx.ellipse(-20, -34, 18, 7, -0.35 + fl, 0, Math.PI * 2); tctx.fill();
             tctx.beginPath(); tctx.ellipse(20, -34, 18, 7, 0.35 - fl, 0, Math.PI * 2); tctx.fill();
           }
           tctx.fillStyle = activeTheme.scarf;
-          if (slide) {
-            drawRoundRect(tctx, -22, -22, 44, 18, 8); tctx.fill();
-            tctx.fillStyle = activeTheme.accent; tctx.beginPath(); tctx.arc(0, -26, 9.5, 0, Math.PI * 2); tctx.fill();
-          } else {
-            drawRoundRect(tctx, -13, -46, 26, 30, 9); tctx.fill();
-            tctx.fillStyle = activeTheme.isLight ? '#1e293b' : '#fffbeb'; tctx.beginPath(); tctx.arc(0, -56, 10, 0, Math.PI * 2); tctx.fill();
-            tctx.fillStyle = activeTheme.accent2; tctx.beginPath(); tctx.ellipse(6, -69, 4, 8, 0.3, 0, Math.PI * 2); tctx.fill();
-          }
+          if (slide) { drawRoundRect(tctx, -22, -22, 44, 18, 8); tctx.fill(); tctx.fillStyle = activeTheme.accent; tctx.beginPath(); tctx.arc(0, -26, 9.5, 0, Math.PI * 2); tctx.fill(); }
+          else { drawRoundRect(tctx, -13, -46, 26, 30, 9); tctx.fill(); tctx.fillStyle = activeTheme.isLight ? '#1e293b' : '#fffbeb'; tctx.beginPath(); tctx.arc(0, -56, 10, 0, Math.PI * 2); tctx.fill(); tctx.fillStyle = activeTheme.accent2; tctx.beginPath(); tctx.ellipse(6, -69, 4, 8, 0.3, 0, Math.PI * 2); tctx.fill(); }
           tctx.restore();
         }
-
         function drawSwipeHint(x, y, dirX, dirY) {
-          var p2 = (tNow * 1.4) % 1;
-          var px = x + dirX * (p2 * 34), py = y + dirY * (p2 * 34);
-          tctx.save();
-          tctx.globalAlpha = 1 - p2 * 0.7;
-          tctx.fillStyle = '#ffffff';
+          var p2 = (tNow * 1.4) % 1, px = x + dirX * (p2 * 34), py = y + dirY * (p2 * 34);
+          tctx.save(); tctx.globalAlpha = 1 - p2 * 0.7; tctx.fillStyle = '#ffffff';
           tctx.beginPath(); tctx.arc(px, py, 7, 0, Math.PI * 2); tctx.fill();
           tctx.strokeStyle = activeTheme.accent; tctx.lineWidth = 2.5;
-          tctx.beginPath(); tctx.moveTo(x, y); tctx.lineTo(px, py); tctx.stroke();
-          tctx.restore();
+          tctx.beginPath(); tctx.moveTo(x, y); tctx.lineTo(px, py); tctx.stroke(); tctx.restore();
         }
 
         var step = TUTORIAL_STEPS[state.tutStep] || TUTORIAL_STEPS[0];
         if (step.scene === 'welcome') {
           miniRunner(cx + Math.sin(tNow * 1.8) * 52, fy, false, 0, false);
           for (var ob = 0; ob < 3; ob++) {
-            var oy = hy + 18 + ob * 26 + Math.sin(tNow * 4 + ob) * 4;
-            tctx.fillStyle = activeTheme.orb;
+            var oy = hy + 18 + ob * 26 + Math.sin(tNow * 4 + ob) * 4; tctx.fillStyle = activeTheme.orb;
             tctx.beginPath(); tctx.moveTo(cx, oy - 9); tctx.lineTo(cx + 7, oy); tctx.lineTo(cx, oy + 9); tctx.lineTo(cx - 7, oy); tctx.closePath(); tctx.fill();
           }
         } else if (step.scene === 'moha') {
           var ox = cx - 28, oh = 108, ow = 56, oy2 = fy - 18;
-          tctx.fillStyle = activeTheme.monoFill[0];
-          tctx.beginPath(); tctx.moveTo(ox, oy2); tctx.lineTo(ox + 7, oy2 - oh + 14); tctx.lineTo(ox + ow * 0.5, oy2 - oh); tctx.lineTo(ox + ow - 7, oy2 - oh + 14); tctx.lineTo(ox + ow, oy2); tctx.closePath(); tctx.fill();
+          tctx.fillStyle = activeTheme.monoFill[0]; tctx.beginPath(); tctx.moveTo(ox, oy2); tctx.lineTo(ox + 7, oy2 - oh + 14); tctx.lineTo(ox + ow * 0.5, oy2 - oh); tctx.lineTo(ox + ow - 7, oy2 - oh + 14); tctx.lineTo(ox + ow, oy2); tctx.closePath(); tctx.fill();
           tctx.strokeStyle = activeTheme.monoEdge; tctx.lineWidth = 2.4; tctx.stroke();
-          tctx.strokeStyle = activeTheme.monoEdge; tctx.beginPath(); tctx.ellipse(cx, oy2 - oh * 0.52, 34, 6, 0, 0, Math.PI * 2); tctx.stroke();
+          tctx.beginPath(); tctx.ellipse(cx, oy2 - oh * 0.52, 34, 6, 0, 0, Math.PI * 2); tctx.stroke();
           var side = Math.sin(tNow * 1.8) >= 0 ? 1 : -1;
-          miniRunner(cx + side * 80, fy, false, 0, false);
-          drawSwipeHint(cx, fy - 48, side, 0);
+          miniRunner(cx + side * 80, fy, false, 0, false); drawSwipeHint(cx, fy - 48, side, 0);
         } else if (step.scene === 'krodha') {
           var bw = 114, bh = 44, by = fy - 14;
-          tctx.fillStyle = activeTheme.lowFill[1];
-          tctx.beginPath(); tctx.moveTo(cx - bw * 0.5, by); tctx.lineTo(cx - bw * 0.3, by - bh); tctx.lineTo(cx, by - bh * 0.65); tctx.lineTo(cx + bw * 0.3, by - bh); tctx.lineTo(cx + bw * 0.5, by); tctx.closePath(); tctx.fill();
+          tctx.fillStyle = activeTheme.lowFill[1]; tctx.beginPath(); tctx.moveTo(cx - bw * 0.5, by); tctx.lineTo(cx - bw * 0.3, by - bh); tctx.lineTo(cx, by - bh * 0.65); tctx.lineTo(cx + bw * 0.3, by - bh); tctx.lineTo(cx + bw * 0.5, by); tctx.closePath(); tctx.fill();
           tctx.strokeStyle = '#fef08a'; tctx.lineWidth = 2; tctx.stroke();
-          miniRunner(cx, fy, false, Math.abs(Math.sin(tNow * 2.5)) * 68, false);
-          drawSwipeHint(cx + 88, fy - 24, 0, -1);
+          miniRunner(cx, fy, false, Math.abs(Math.sin(tNow * 2.5)) * 68, false); drawSwipeHint(cx + 88, fy - 24, 0, -1);
         } else if (step.scene === 'maya') {
           var mw = 132, my = fy - 116, mh = 72;
           tctx.fillStyle = activeTheme.highFill[0]; drawRoundRect(tctx, cx - mw * 0.54, my, mw * 1.08, mh, 6); tctx.fill();
           tctx.strokeStyle = activeTheme.highEdge; tctx.lineWidth = 2; tctx.stroke();
           tctx.fillStyle = '#fde047'; tctx.fillRect(cx - mw * 0.54, my + mh - 6, mw * 1.08, 6);
-          miniRunner(cx, fy, true, 0, false);
-          drawSwipeHint(cx + 96, my + 24, 0, 1);
+          miniRunner(cx, fy, true, 0, false); drawSwipeHint(cx + 96, my + 24, 0, 1);
         } else if (step.scene === 'turn') {
-          // Alternate Left Turn & Right Turn live animation!
-          var cycle = (tNow * 0.55) % 2;
-          var isRight = cycle >= 1;
-          var tt = cycle % 1;
-          var dir = isRight ? 1 : -1;
-          var locked = tt > 0.32;
-
-          // Side corridor branch
+          var cycle = (tNow * 0.55) % 2, isRight = cycle >= 1, tt = cycle % 1, dir = isRight ? 1 : -1, locked = tt > 0.32;
           tctx.fillStyle = activeTheme.roadTop;
-          if (isRight) tctx.fillRect(cx, hy + 4, tw * 0.5, fy - hy - 14);
-          else tctx.fillRect(0, hy + 4, cx, fy - hy - 14);
-
-          // Rear end wall
-          tctx.fillStyle = activeTheme.monoFill[1];
-          tctx.strokeStyle = locked ? '#34d399' : activeTheme.accent; tctx.lineWidth = 2.6;
-          tctx.fillRect(tw * 0.25, hy - 44, tw * 0.5, 48);
-          tctx.strokeRect(tw * 0.25, hy - 44, tw * 0.5, 48);
-          tctx.fillStyle = locked ? '#6ee7b7' : activeTheme.accent;
-          tctx.font = '900 13px sans-serif'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+          if (isRight) tctx.fillRect(cx, hy + 4, tw * 0.5, fy - hy - 14); else tctx.fillRect(0, hy + 4, cx, fy - hy - 14);
+          tctx.fillStyle = activeTheme.monoFill[1]; tctx.strokeStyle = locked ? '#34d399' : activeTheme.accent; tctx.lineWidth = 2.6;
+          tctx.fillRect(tw * 0.25, hy - 44, tw * 0.5, 48); tctx.strokeRect(tw * 0.25, hy - 44, tw * 0.5, 48);
+          tctx.fillStyle = locked ? '#6ee7b7' : activeTheme.accent; tctx.font = '900 13px sans-serif'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
           tctx.fillText(locked ? (isRight ? '✓ RIGHT LOCKED' : '✓ LEFT LOCKED') : (isRight ? '▶ TURN RIGHT ▶' : '◀ TURN LEFT ◀'), cx, hy - 20);
-
-          var rx = tt < 0.52 ? cx : (cx + dir * ((tt - 0.52) / 0.48) * 135);
-          var ry = tt < 0.52 ? (fy - (tt / 0.52) * (fy - hy - 22)) : (hy + 22);
-          miniRunner(rx, ry, false, 0, false);
-          if (!locked) drawSwipeHint(cx, fy - 42, dir, 0);
+          var rx = tt < 0.52 ? cx : (cx + dir * ((tt - 0.52) / 0.48) * 135), ry = tt < 0.52 ? (fy - (tt / 0.52) * (fy - hy - 22)) : (hy + 22);
+          miniRunner(rx, ry, false, 0, false); if (!locked) drawSwipeHint(cx, fy - 42, dir, 0);
         } else {
-          // Duty glass gate shattering + Garuda flying runner
           var gx = cx - 72, gy = fy - 110, gw = 88, gh = 98;
           tctx.fillStyle = 'rgba(52,211,153,0.22)'; tctx.fillRect(gx - gw * 0.5, gy, gw, gh);
           tctx.strokeStyle = activeTheme.goodGlass; tctx.lineWidth = 2.6; tctx.strokeRect(gx - gw * 0.5, gy, gw, gh);
           tctx.fillStyle = '#fff'; tctx.font = '900 12px sans-serif'; tctx.textAlign = 'center'; tctx.fillText('DUTY ✓', gx, gy + 49);
-          for (var sh = 0; sh < 10; sh++) {
-            var sa = sh * 0.62 + tNow * 1.9, sr = 18 + (phase * 26);
-            tctx.fillStyle = activeTheme.goodGlass;
-            tctx.fillRect(gx + Math.cos(sa) * sr - 3, gy + 49 + Math.sin(sa) * sr * 0.7 - 3, 6, 6);
-          }
+          for (var sh = 0; sh < 10; sh++) { var sa = sh * 0.62 + tNow * 1.9, sr = 18 + (phase * 26); tctx.fillStyle = activeTheme.goodGlass; tctx.fillRect(gx + Math.cos(sa) * sr - 3, gy + 49 + Math.sin(sa) * sr * 0.7 - 3, 6, 6); }
           miniRunner(cx + 76, fy, false, 38 + Math.sin(tNow * 4) * 8, true);
         }
       }
 
       // ============================================================
-      // 11. RUN CONTROL, VAULT & ACHIEVEMENTS
+      // 12. RUN CONTROL, VAULT, ACHIEVEMENTS, THEMES & AUDIO MIXER
       // ============================================================
       function resetRun() {
         state.mode = 'play';
         state.score = 0; state.dist = 0; state.orbs = 0;
         state.speed = 31; state.sattva = 55; state.mult = 1;
         state.targetLane = 0; state.playerX = 0; state.playerY = 0; state.vy = 0;
-        state.grounded = true; state.slideTimer = 0; state.pendingSlide = false;
+        state.grounded = true; state.slideTimer = 0; state.pendingSlide = false; state.fastDropping = false;
+        state.stepTimer = 0.16;
         state.squashX = 1; state.squashY = 1; state.camRoll = 0;
         state.magnetTimer = 0; state.hasShield = false;
         state.jetpackTimer = 0; state.sneakersTimer = 0; state.doubleTimer = 0; state.hoverboardTimer = 0;
@@ -1622,7 +2146,9 @@
         state.obstacles = []; state.turns = []; state.collectibles = []; state.shards = []; state.particles = []; state.ripples = [];
         sessionNewAchs = [];
         turnBannerEl.classList.remove('show', 'queued');
-        ensureAudio(); sfx.bell();
+        audioEngine.unlock();
+        audioEngine.syncVolumes(false);
+        sfx.bell();
         showOverlay(null); hud.classList.add('visible');
         showMantra('Shatter illusion · Take 90° turns cleanly', 'good');
         updateHUD();
@@ -1632,17 +2158,28 @@
         if (state.mode !== 'play') return;
         state.mode = 'pause';
         turnBannerEl.classList.remove('show');
+        audioEngine.syncVolumes(true);
+        sfx.click();
         var uIds = saveData.unlockedIds, tid = uIds[Math.floor(Math.random() * uIds.length)] || 't1';
         var t = TEACHINGS.find(function (x) { return x.id === tid; }) || TEACHINGS[0];
         document.getElementById('pauseTeaching').innerHTML = renderTeachingHtml(t);
         showOverlay('pauseOverlay');
       }
-      function resumeGame() { if (state.mode !== 'pause') return; state.mode = 'play'; lastTs = performance.now(); showOverlay(null); }
+      function resumeGame() {
+        if (state.mode !== 'pause') return;
+        state.mode = 'play';
+        lastTs = performance.now();
+        audioEngine.unlock();
+        audioEngine.syncVolumes(false);
+        sfx.click();
+        showOverlay(null);
+      }
 
-      function triggerGameOver(reasonLabel) {
+      function triggerGameOver(reasonLabel, crashLane) {
         state.mode = 'over'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show', 'queued');
         state.activeTurnRef = null;
-        sfx.crash();
+        audioEngine.syncVolumes(true);
+        sfx.crash(crashLane || 0);
 
         var finalScore = Math.floor(state.score), finalDist = Math.floor(state.dist);
         var isNewBest = finalScore > saveData.bestScore;
@@ -1662,6 +2199,7 @@
           chosen = newlyUnlocked[newlyUnlocked.length - 1]; state.expandedVaultId = chosen.id;
           banner.textContent = '✨ Unlocked ' + newlyUnlocked.map(function (t) { return 'Ch. ' + t.ch; }).join(', ') + ' — ' + chosen.theme;
           banner.classList.add('show');
+          setTimeout(function () { sfx.chapterUnlock(); }, 420);
         } else {
           banner.classList.remove('show');
           var unlockedList = TEACHINGS.filter(function (t) { return saveData.unlockedIds.indexOf(t.id) !== -1; });
@@ -1739,30 +2277,53 @@
         document.getElementById('achList').innerHTML = html || '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.8rem;">No trophies match this filter.</div>';
       }
 
-      function openVault() { if (state.mode !== 'vault') state._prevOverlay = state.mode; state.mode = 'vault'; renderVaultList(); showOverlay('vaultOverlay'); }
-      function openAchievements() { if (state.mode !== 'ach') state._prevOverlay = state.mode; state.mode = 'ach'; renderAchievementsList(); showOverlay('achOverlay'); }
-      function openThemes() { if (state.mode !== 'themes') state._prevOverlay = state.mode; state.mode = 'themes'; renderThemeGrid(); showOverlay('themesOverlay'); }
+      function openVault() { if (state.mode !== 'vault') state._prevOverlay = state.mode; state.mode = 'vault'; audioEngine.syncVolumes(true); sfx.click(); renderVaultList(); showOverlay('vaultOverlay'); }
+      function openAchievements() { if (state.mode !== 'ach') state._prevOverlay = state.mode; state.mode = 'ach'; audioEngine.syncVolumes(true); sfx.click(); renderAchievementsList(); showOverlay('achOverlay'); }
+      function openThemes() { if (state.mode !== 'themes') state._prevOverlay = state.mode; state.mode = 'themes'; audioEngine.syncVolumes(false); sfx.click(); renderThemeGrid(); showOverlay('themesOverlay'); }
+      function openAudioMixer() {
+        if (state.mode !== 'audio') state._prevOverlay = state.mode;
+        state.mode = 'audio';
+        turnBannerEl.classList.remove('show');
+        audioEngine.unlock();
+        audioEngine.syncVolumes(false);
+        syncAudioMixerUI();
+        sfx.click();
+        showOverlay('audioOverlay');
+      }
       function closeSubOverlay() {
-        var back = state._prevOverlay || 'menu'; state.mode = back;
-        if (back === 'over') showOverlay('overOverlay'); else if (back === 'pause') showOverlay('pauseOverlay');
-        else { refreshMenuStats(); showOverlay('startOverlay'); }
+        var back = state._prevOverlay || 'menu';
+        state.mode = back;
+        sfx.click();
+        if (back === 'play') {
+          lastTs = performance.now();
+          audioEngine.syncVolumes(false);
+          showOverlay(null);
+        } else if (back === 'over') {
+          audioEngine.syncVolumes(true);
+          showOverlay('overOverlay');
+        } else if (back === 'pause') {
+          audioEngine.syncVolumes(true);
+          showOverlay('pauseOverlay');
+        } else {
+          audioEngine.syncVolumes(false);
+          refreshMenuStats();
+          showOverlay('startOverlay');
+        }
       }
 
       // ============================================================
-      // 12. FIXED 90° TURN INPUTS + TOUCH SWIPE + PC MOUSE DRAG + BANNER TAP
+      // 13. FIXED 90° TURN INPUTS + TOUCH + MOUSE DRAG + BANNER TAP
       // ============================================================
       function executeTurn(tr) {
         if (!tr || tr.turned) return;
         tr.turned = true; tr.queued = false;
-        state.turnSweepTimer = 0.38;
-        state.turnSweepDir = tr.dir;
+        state.turnSweepTimer = 0.38; state.turnSweepDir = tr.dir;
         state.runTurns++; saveData.totalTurns++;
         state.score += 80 * state.mult;
         state.sattva = Math.min(100, state.sattva + 6);
-        state.flashColor = activeTheme.accent2; state.flashAlpha = 0.18;
-        state.shake = 5;
-        state.targetLane = 0; // straighten smoothly into the new hall
-        sfx.turn();
+        state.flashColor = activeTheme.accent2; state.flashAlpha = 0.18; state.shake = 5;
+        state.targetLane = 0;
+        sfx.turn(tr.dir);
         var p = project(state.playerX, 0);
         spawnRipple(p.x, p.y + 4, 110, activeTheme.accent2);
         spawnBurst(p.x, p.y - 42, activeTheme.accent2, 18, 165);
@@ -1771,7 +2332,6 @@
       }
 
       function tryHandleTurnInput(dir) {
-        // Accept turn inputs generously anywhere the alert banner is active (z <= 65)!
         var candidate = null;
         for (var i = 0; i < state.turns.length; i++) {
           var tr = state.turns[i];
@@ -1781,16 +2341,13 @@
         if (!candidate) return false;
 
         if (candidate.dir === dir) {
-          if (candidate.z <= 22) {
-            executeTurn(candidate);
-          } else if (!candidate.queued) {
-            candidate.queued = true;
-            sfx.lock();
+          if (candidate.z <= 22) executeTurn(candidate);
+          else if (!candidate.queued) {
+            candidate.queued = true; sfx.lock(dir);
             showMantra('✓ Turn ' + (dir < 0 ? 'LEFT' : 'RIGHT') + ' locked!', 'good');
           }
           return true;
         }
-        // Wrong way pressed close to the wall — alert clearly without losing lock chance
         if (candidate.z <= 36) {
           sfx.warn();
           showMantra('Wrong way! Turn ' + (candidate.dir < 0 ? 'LEFT ◀' : 'RIGHT ▶'), 'warn');
@@ -1800,24 +2357,24 @@
 
       function handleTurnBannerClick() {
         if (state.mode !== 'play' || !state.activeTurnRef || state.activeTurnRef.turned) return;
-        ensureAudio();
+        audioEngine.unlock();
         tryHandleTurnInput(state.activeTurnRef.dir);
       }
 
       function actLeft() {
         if (state.mode !== 'play') return;
         if (tryHandleTurnInput(-1)) return;
-        if (state.targetLane > -1) { state.targetLane--; sfx.swap(); }
+        if (state.targetLane > -1) { state.targetLane--; sfx.swap(-1); }
       }
       function actRight() {
         if (state.mode !== 'play') return;
         if (tryHandleTurnInput(1)) return;
-        if (state.targetLane < 1) { state.targetLane++; sfx.swap(); }
+        if (state.targetLane < 1) { state.targetLane++; sfx.swap(1); }
       }
       function actJump() {
         if (state.mode !== 'play' || state.jetpackTimer > 0) return;
         if (state.grounded) {
-          state.grounded = false; state.slideTimer = 0; state.pendingSlide = false;
+          state.grounded = false; state.slideTimer = 0; state.pendingSlide = false; state.fastDropping = false;
           var superJump = state.sneakersTimer > 0;
           state.vy = superJump ? 15.8 : 11.2;
           state.squashX = 0.78; state.squashY = 1.28;
@@ -1829,7 +2386,7 @@
       }
       function actSlide() {
         if (state.mode !== 'play' || state.jetpackTimer > 0) return;
-        if (!state.grounded) { state.vy = -31; state.pendingSlide = true; sfx.slide(); }
+        if (!state.grounded) { state.vy = -31; state.pendingSlide = true; state.fastDropping = true; sfx.slide(); }
         else {
           state.slideTimer = 0.78; state.squashX = 1.25; state.squashY = 0.74; sfx.slide();
           var p = project(state.playerX, 0);
@@ -1840,9 +2397,9 @@
       // Mobile Touch Swipes
       var tx = 0, ty = 0, tActive = false, tSwiped = false, lastTouchTime = 0;
       canvas.addEventListener('touchstart', function (e) {
-        lastTouchTime = Date.now();
+        lastTouchTime = Date.now(); audioEngine.unlock();
         if (state.mode !== 'play') return;
-        tx = e.touches[0].clientX; ty = e.touches[0].clientY; tActive = true; tSwiped = false; ensureAudio();
+        tx = e.touches[0].clientX; ty = e.touches[0].clientY; tActive = true; tSwiped = false;
       }, { passive: true });
       canvas.addEventListener('touchmove', function (e) {
         if (!tActive || tSwiped || state.mode !== 'play') return; e.preventDefault();
@@ -1859,7 +2416,7 @@
       var mDown = false, mSwiped = false, mx0 = 0, my0 = 0;
       canvas.addEventListener('mousedown', function (e) {
         if (Date.now() - lastTouchTime < 600 || e.button !== 0 || state.mode !== 'play') return;
-        mx0 = e.clientX; my0 = e.clientY; mDown = true; mSwiped = false; ensureAudio();
+        audioEngine.unlock(); mx0 = e.clientX; my0 = e.clientY; mDown = true; mSwiped = false;
       });
       window.addEventListener('mousemove', function (e) {
         if (!mDown || mSwiped || state.mode !== 'play') return;
@@ -1875,42 +2432,80 @@
       turnBannerEl.addEventListener('click', handleTurnBannerClick);
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'm' || e.key === 'M') { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); return; }
+        if (e.key === 'm' || e.key === 'M') { toggleQuickMasterMute(); return; }
         if (state.mode === 'tutorial') {
           if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutNextBtn').click(); }
-          else if (e.key === 'ArrowLeft') { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); } }
+          else if (e.key === 'ArrowLeft') { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); sfx.click(); } }
           else if (e.key === 'Escape') finishTutorial(false);
           return;
         }
         if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
           if (state.mode === 'play') pauseGame(); else if (state.mode === 'pause') resumeGame();
-          else if (state.mode === 'vault' || state.mode === 'ach' || state.mode === 'themes') closeSubOverlay();
+          else if (state.mode === 'vault' || state.mode === 'ach' || state.mode === 'themes' || state.mode === 'audio') closeSubOverlay();
           return;
         }
         if ((state.mode === 'menu' || state.mode === 'over') && (e.key === 'Enter' || e.code === 'Space')) { e.preventDefault(); resetRun(); return; }
         if (state.mode !== 'play') return;
+        audioEngine.unlock();
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); actLeft(); }
         else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); actRight(); }
         else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') { e.preventDefault(); actJump(); }
         else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); actSlide(); }
       });
 
+      // Audio Mixer Controls Wiring
+      AUDIO_CONTROLS.forEach(function (c) {
+        document.getElementById(c.tog).addEventListener('click', function () {
+          saveData.audio[c.key] = !saveData.audio[c.key];
+          persistSave();
+          audioEngine.unlock();
+          audioEngine.syncVolumes(false);
+          syncAudioMixerUI();
+          if (saveData.audio[c.key] && saveData.audio.master) sfx.click();
+        });
+        document.getElementById(c.slider).addEventListener('input', function () {
+          var v = Math.max(0, Math.min(100, Number(this.value) || 0));
+          saveData.audio[c.volKey] = v / 100;
+          if (v > 0 && !saveData.audio[c.key]) saveData.audio[c.key] = true;
+          persistSave();
+          audioEngine.unlock();
+          audioEngine.syncVolumes(false);
+          syncAudioMixerUI();
+        });
+      });
+      document.getElementById('audTestBtn').addEventListener('click', function () { sfx.testChord(); });
+      document.getElementById('audResetBtn').addEventListener('click', function () {
+        saveData.audio = cloneDefaultAudio();
+        persistSave();
+        audioEngine.unlock();
+        audioEngine.syncVolumes(false);
+        syncAudioMixerUI();
+        sfx.testChord();
+        showMantra('Audio mix reset', 'good');
+      });
+
       document.getElementById('tutSkipTopBtn').addEventListener('click', function () { finishTutorial(false); });
       document.getElementById('tutSkipBotBtn').addEventListener('click', function () { finishTutorial(false); });
-      document.getElementById('tutBackBtn').addEventListener('click', function () { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); } });
-      document.getElementById('tutNextBtn').addEventListener('click', function () { if (state.tutStep < TUTORIAL_STEPS.length - 1) { state.tutStep++; renderTutorialStep(); } else finishTutorial(state._prevOverlay !== 'pause'); });
-      document.getElementById('openTutorialBtn').addEventListener('click', function () { openTutorial('menu'); });
-      document.getElementById('pauseTutBtn').addEventListener('click', function () { openTutorial('pause'); });
+      document.getElementById('tutBackBtn').addEventListener('click', function () { if (state.tutStep > 0) { state.tutStep--; renderTutorialStep(); sfx.click(); } });
+      document.getElementById('tutNextBtn').addEventListener('click', function () { sfx.click(); if (state.tutStep < TUTORIAL_STEPS.length - 1) { state.tutStep++; renderTutorialStep(); } else finishTutorial(state._prevOverlay !== 'pause'); });
+      document.getElementById('openTutorialBtn').addEventListener('click', function () { sfx.click(); openTutorial('menu'); });
+      document.getElementById('pauseTutBtn').addEventListener('click', function () { sfx.click(); openTutorial('pause'); });
 
       document.getElementById('startBtn').addEventListener('click', resetRun);
       document.getElementById('retryBtn').addEventListener('click', resetRun);
       document.getElementById('resumeBtn').addEventListener('click', resumeGame);
       document.getElementById('pauseRestartBtn').addEventListener('click', resetRun);
       document.getElementById('pauseBtn').addEventListener('click', pauseGame);
-      document.getElementById('pauseHomeBtn').addEventListener('click', function () { state.mode = 'menu'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show', 'queued'); refreshMenuStats(); showOverlay('startOverlay'); });
-      document.getElementById('overHomeBtn').addEventListener('click', function () { state.mode = 'menu'; hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show', 'queued'); refreshMenuStats(); showOverlay('startOverlay'); });
-      document.getElementById('muteBtn').addEventListener('click', function () { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); });
-      document.getElementById('startMuteBtn').addEventListener('click', function () { saveData.muted = !saveData.muted; persistSave(); syncMuteUI(); });
+      document.getElementById('pauseHomeBtn').addEventListener('click', function () { state.mode = 'menu'; audioEngine.syncVolumes(false); sfx.click(); hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show', 'queued'); refreshMenuStats(); showOverlay('startOverlay'); });
+      document.getElementById('overHomeBtn').addEventListener('click', function () { state.mode = 'menu'; audioEngine.syncVolumes(false); sfx.click(); hud.classList.remove('visible'); pwBarsEl.classList.remove('visible'); turnBannerEl.classList.remove('show', 'queued'); refreshMenuStats(); showOverlay('startOverlay'); });
+
+      document.getElementById('muteBtn').addEventListener('click', toggleQuickMasterMute);
+      document.getElementById('startMuteBtn').addEventListener('click', toggleQuickMasterMute);
+      document.getElementById('audioHudBtn').addEventListener('click', openAudioMixer);
+      document.getElementById('openAudioStartBtn').addEventListener('click', openAudioMixer);
+      document.getElementById('pauseAudioBtn').addEventListener('click', openAudioMixer);
+      document.getElementById('closeAudioBtn').addEventListener('click', closeSubOverlay);
+
       document.getElementById('openVaultBtn').addEventListener('click', openVault);
       document.getElementById('overVaultBtn').addEventListener('click', openVault);
       document.getElementById('closeVaultBtn').addEventListener('click', closeSubOverlay);
@@ -1922,17 +2517,17 @@
       document.getElementById('pauseThemesBtn').addEventListener('click', openThemes);
       document.getElementById('closeThemesBtn').addEventListener('click', closeSubOverlay);
 
-      document.getElementById('themeGrid').addEventListener('click', function (e) { var tile = e.target.closest('.theme-tile'); if (!tile) return; applyTheme(tile.getAttribute('data-tid'), true); evaluateAchievements(false); sfx.orb(); });
-      document.getElementById('vaultFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.vaultFilter = chip.getAttribute('data-vf'); renderVaultList(); } });
-      document.getElementById('achFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.achFilter = chip.getAttribute('data-af'); renderAchievementsList(); } });
+      document.getElementById('themeGrid').addEventListener('click', function (e) { var tile = e.target.closest('.theme-tile'); if (!tile) return; applyTheme(tile.getAttribute('data-tid'), true); evaluateAchievements(false); sfx.orb(0); });
+      document.getElementById('vaultFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.vaultFilter = chip.getAttribute('data-vf'); sfx.click(); renderVaultList(); } });
+      document.getElementById('achFilterRow').addEventListener('click', function (e) { var chip = e.target.closest('.filter-chip'); if (chip) { state.achFilter = chip.getAttribute('data-af'); sfx.click(); renderAchievementsList(); } });
       document.getElementById('vaultList').addEventListener('click', function (e) {
         var cardBtn = e.target.closest('.js-vault-card'); if (cardBtn) { var t = TEACHINGS[parseInt(cardBtn.getAttribute('data-tidx'), 10)]; if (t) exportShareCard(t); return; }
-        var tog = e.target.closest('.js-vault-toggle'); if (tog) { var vid = tog.getAttribute('data-vid'); state.expandedVaultId = (state.expandedVaultId === vid) ? '' : vid; renderVaultList(); }
+        var tog = e.target.closest('.js-vault-toggle'); if (tog) { var vid = tog.getAttribute('data-vid'); state.expandedVaultId = (state.expandedVaultId === vid) ? '' : vid; sfx.click(); renderVaultList(); }
       });
-      document.getElementById('shareCardBtn').addEventListener('click', function () { exportShareCard(state.lastTeaching || TEACHINGS[0]); });
+      document.getElementById('shareCardBtn').addEventListener('click', function () { sfx.click(); exportShareCard(state.lastTeaching || TEACHINGS[0]); });
 
       // ============================================================
-      // 13. SPAWNER (CLEAN TURN JUNCTIONS + 6 POWER-UPS + GATES)
+      // 14. SPAWNER (CLEAN TURN JUNCTIONS + 6 POWER-UPS + GATES)
       // ============================================================
       var POWER_POOL = ['jetpack', 'sneakers', 'hoverboard', 'double', 'magnet', 'shield'];
 
@@ -1945,13 +2540,12 @@
       }
 
       function spawnWave(zBase) {
-        // Temple Run–style 90° Turn Junction (clears nearby clutter so corners stay fair)
         if (state.dist >= state.nextTurnDist && state.jetpackTimer <= 0) {
           state.nextTurnDist = state.dist + 160 + Math.random() * 80;
           var dir = Math.random() < 0.5 ? -1 : 1;
           state.obstacles = state.obstacles.filter(function (o) { return o.z < zBase - 18; });
           state.collectibles = state.collectibles.filter(function (c) { return c.z < zBase - 14; });
-          state.turns.push({ z: zBase, dir: dir, turned: false, queued: false });
+          state.turns.push({ z: zBase, dir: dir, turned: false, queued: false, cued: false });
           spawnOrbLine(0, zBase - 18, 4, 4.4, 0.5);
           state.nextSpawnZ = zBase + 42;
           return;
@@ -1962,9 +2556,9 @@
           var pair = GATE_PAIRS[Math.floor(Math.random() * GATE_PAIRS.length)];
           var lanes = [-1, 0, 1];
           for (var i = lanes.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = lanes[i]; lanes[i] = lanes[j]; lanes[j] = tmp; }
-          state.obstacles.push({ lane: lanes[0], z: zBase, type: 'gate_good', label: pair.good, msg: pair.goodMsg, passed: false, shattered: false });
-          state.obstacles.push({ lane: lanes[1], z: zBase, type: 'gate_bad', label: pair.bad, msg: pair.badMsg, passed: false, shattered: false });
-          state.obstacles.push({ lane: lanes[2], z: zBase, type: 'monolith', nearMissed: false, shattered: false });
+          state.obstacles.push({ lane: lanes[0], z: zBase, type: 'gate_good', label: pair.good, msg: pair.goodMsg, passed: false, shattered: false, passedBy: false });
+          state.obstacles.push({ lane: lanes[1], z: zBase, type: 'gate_bad', label: pair.bad, msg: pair.badMsg, passed: false, shattered: false, passedBy: false });
+          state.obstacles.push({ lane: lanes[2], z: zBase, type: 'monolith', nearMissed: false, shattered: false, passedBy: false });
           spawnOrbLine(lanes[0], zBase + 7, 3, 4.2, 0.5);
           state.nextSpawnZ = zBase + Math.max(30, state.speed * 0.94);
           return;
@@ -1972,20 +2566,20 @@
 
         var pattern = Math.random(), avail = [-1, 0, 1], freeLane = avail[Math.floor(Math.random() * 3)];
         if (pattern < 0.27) {
-          avail.forEach(function (ln) { if (ln !== freeLane) state.obstacles.push({ lane: ln, z: zBase, type: 'monolith', nearMissed: false, shattered: false }); });
+          avail.forEach(function (ln) { if (ln !== freeLane) state.obstacles.push({ lane: ln, z: zBase, type: 'monolith', nearMissed: false, shattered: false, passedBy: false }); });
           spawnOrbLine(freeLane, zBase - 5, 4, 4.2, 0.5);
         } else if (pattern < 0.53) {
           var bLane = avail[Math.floor(Math.random() * 3)];
-          state.obstacles.push({ lane: bLane, z: zBase, type: 'low', nearMissed: false, shattered: false });
+          state.obstacles.push({ lane: bLane, z: zBase, type: 'low', nearMissed: false, shattered: false, passedBy: false });
           state.collectibles.push({ lane: bLane, z: zBase - 4.5, y: 1.0, type: 'orb', taken: false });
           state.collectibles.push({ lane: bLane, z: zBase, y: 1.72, type: 'orb', taken: false });
           state.collectibles.push({ lane: bLane, z: zBase + 4.5, y: 1.0, type: 'orb', taken: false });
-          if (Math.random() < 0.5) { var other = avail.filter(function (x) { return x !== bLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other, z: zBase, type: 'monolith', nearMissed: false, shattered: false }); }
+          if (Math.random() < 0.5) { var other = avail.filter(function (x) { return x !== bLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other, z: zBase, type: 'monolith', nearMissed: false, shattered: false, passedBy: false }); }
         } else if (pattern < 0.74) {
           var hLane = avail[Math.floor(Math.random() * 3)];
-          state.obstacles.push({ lane: hLane, z: zBase, type: 'high', nearMissed: false, shattered: false });
+          state.obstacles.push({ lane: hLane, z: zBase, type: 'high', nearMissed: false, shattered: false, passedBy: false });
           spawnOrbLine(hLane, zBase - 4, 3, 4.2, 0.28);
-          if (Math.random() < 0.46) { var other2 = avail.filter(function (x) { return x !== hLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other2, z: zBase, type: 'low', nearMissed: false, shattered: false }); }
+          if (Math.random() < 0.46) { var other2 = avail.filter(function (x) { return x !== hLane; })[Math.floor(Math.random() * 2)]; state.obstacles.push({ lane: other2, z: zBase, type: 'low', nearMissed: false, shattered: false, passedBy: false }); }
         } else {
           spawnOrbLine(freeLane, zBase, 5, 3.9, 0.5);
           if (Math.random() < 0.72) {
@@ -1997,29 +2591,30 @@
       }
 
       // ============================================================
-      // 14. UPDATE LOOP
+      // 15. UPDATE LOOP (WITH FULL SPATIAL AUDIO TRIGGERS)
       // ============================================================
       function activatePowerUp(type, cp) {
         var meta = POWER_META[type]; if (!meta) return;
         if (saveData.powerTypesUsed.indexOf(type) === -1) saveData.powerTypesUsed.push(type);
-        if (type === 'jetpack') { state.jetpackTimer = meta.dur; state.grounded = false; state.slideTimer = 0; state.pendingSlide = false; state.skyOrbSpawnTimer = 0.05; sfx.jetpack(); spawnBurst(cp.x, cp.y - 34, meta.color, 26, 190); }
-        else if (type === 'sneakers') { state.sneakersTimer = meta.dur; sfx.power(); spawnBurst(cp.x, cp.y - 30, meta.color, 20, 160); }
-        else if (type === 'double') { state.doubleTimer = meta.dur; sfx.power(); spawnBurst(cp.x, cp.y - 34, meta.color, 22, 170); }
-        else if (type === 'hoverboard') { state.hoverboardTimer = meta.dur; sfx.power(); spawnBurst(cp.x, cp.y - 20, meta.color, 22, 170); }
-        else if (type === 'magnet') { state.magnetTimer = meta.dur; sfx.power(); spawnBurst(cp.x, cp.y - 34, meta.color, 20, 150); }
-        else if (type === 'shield') { state.hasShield = true; sfx.power(); spawnBurst(cp.x, cp.y - 34, meta.color, 22, 160); }
+        if (type === 'jetpack') { state.jetpackTimer = meta.dur; state.grounded = false; state.slideTimer = 0; state.pendingSlide = false; state.skyOrbSpawnTimer = 0.05; spawnBurst(cp.x, cp.y - 34, meta.color, 26, 190); }
+        else if (type === 'sneakers') { state.sneakersTimer = meta.dur; spawnBurst(cp.x, cp.y - 30, meta.color, 20, 160); }
+        else if (type === 'double') { state.doubleTimer = meta.dur; spawnBurst(cp.x, cp.y - 34, meta.color, 22, 170); }
+        else if (type === 'hoverboard') { state.hoverboardTimer = meta.dur; spawnBurst(cp.x, cp.y - 20, meta.color, 22, 170); }
+        else if (type === 'magnet') { state.magnetTimer = meta.dur; spawnBurst(cp.x, cp.y - 34, meta.color, 20, 150); }
+        else if (type === 'shield') { state.hasShield = true; spawnBurst(cp.x, cp.y - 34, meta.color, 22, 160); }
+        sfx.power(type);
         showMantra(meta.toast, 'good');
         evaluateAchievements(false);
       }
 
-      function absorbCollisionWithSave(op, pBase, obsColor, customMsg) {
+      function absorbCollisionWithSave(op, pBase, obsColor, customMsg, lane) {
         var usedBoard = state.hoverboardTimer > 0;
         if (usedBoard) state.hoverboardTimer = 0; else state.hasShield = false;
         saveData.totalSaves++; state.invulnTimer = 1.3; state.slowMoTimer = 0.52; state.hitStopTimer = 0.05;
         state.camZoom = 1.05; state.shake = 13;
         var saveCol = usedBoard ? '#fb923c' : activeTheme.accent;
         state.flashColor = saveCol; state.flashAlpha = 0.36;
-        sfx.glassShatter(true);
+        sfx.glassShatter(true, lane || 0);
         spawnRipple(pBase.x, pBase.y + 4, 136, saveCol);
         spawnGlassShatter(op.x, op.y - 76 * op.scale, op.laneW * 0.98, 138 * op.scale, saveCol, '#ffffff', 34, pBase.y, 1.35);
         spawnGlassShatter(pBase.x, pBase.y - 44, 76, 76, obsColor, '#ffffff', 16, pBase.y, 1.0);
@@ -2033,7 +2628,7 @@
           sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.vy += 880 * dt; sh.rot += sh.vrot * dt; sh.flipPhase += dt * 11;
           if (sh.y > sh.floorY && sh.vy > 0 && sh.bounces < 2) {
             sh.y = sh.floorY; sh.vy = -sh.vy * 0.42; sh.vx *= 0.74; sh.vrot *= 0.68; sh.bounces++;
-            if (sh.bounces === 1) sfx.shardPing();
+            if (sh.bounces === 1) sfx.shardPing(Math.max(0, Math.min(1, sh.x / Math.max(1, W))));
           }
           sh.life -= dt; if (sh.life <= 0) state.shards.splice(i, 1);
         }
@@ -2051,11 +2646,13 @@
 
       function update(rawDt) {
         var dt = Math.min(0.05, rawDt);
+        audioEngine.updateContinuous(dt, state);
+
         for (var mi = 0; mi < state.motes.length; mi++) { var mt = state.motes[mi]; mt.y -= mt.vy * dt; mt.phase += dt * 1.4; if (mt.y < -0.05) { mt.y = 1.05; mt.x = Math.random(); } }
         for (var li = 0; li < state.petals.length; li++) { var pt = state.petals[li]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vr * dt; if (pt.y > 1.08) { pt.y = -0.06; pt.x = Math.random(); } if (pt.x < -0.05) pt.x = 1.05; if (pt.x > 1.05) pt.x = -0.05; }
 
         if (state.mode !== 'play') {
-          if (state.mode === 'menu' || state.mode === 'tutorial' || state.mode === 'themes' || state.mode === 'vault' || state.mode === 'ach') {
+          if (state.mode === 'menu' || state.mode === 'tutorial' || state.mode === 'themes' || state.mode === 'vault' || state.mode === 'ach' || state.mode === 'audio') {
             state.scrollZ = (state.scrollZ + 18 * dt) % 10;
             state.archScrollZ = (state.archScrollZ + 18 * dt) % 20;
           }
@@ -2090,13 +2687,21 @@
         if (state.sattva >= 85) { state.sattvaHoldTimer += edt; saveData.maxSattvaHold = Math.max(saveData.maxSattvaHold || 0, Math.floor(state.sattvaHoldTimer)); }
         else state.sattvaHoldTimer = 0;
 
-        // Smooth lane swap + dynamic camera bank roll + squash-stretch recovery
         state.playerX += (state.targetLane - state.playerX) * Math.min(1, edt * 15);
         if (Math.abs(state.targetLane - state.playerX) < 0.01) state.playerX = state.targetLane;
         var targetRoll = (state.targetLane - state.playerX) * 0.036;
         state.camRoll += (targetRoll - state.camRoll) * Math.min(1, dt * 11);
         state.squashX += (1 - state.squashX) * Math.min(1, dt * 13);
         state.squashY += (1 - state.squashY) * Math.min(1, dt * 13);
+
+        // Rhythm-synced footsteps on reflective glass floor
+        if (state.grounded && state.slideTimer <= 0 && state.hoverboardTimer <= 0 && state.jetpackTimer <= 0) {
+          state.stepTimer -= edt;
+          if (state.stepTimer <= 0) {
+            state.stepTimer = Math.max(0.18, 0.34 - (state.speed - 31) * 0.0055);
+            sfx.step(state.playerX, state.sneakersTimer > 0);
+          }
+        }
 
         if (state.jetpackTimer > 0) {
           state.jetpackTimer = Math.max(0, state.jetpackTimer - edt);
@@ -2114,7 +2719,9 @@
         } else if (!state.grounded) {
           state.playerY += state.vy * edt; state.vy -= 27.5 * edt;
           if (state.playerY <= 0) {
-            state.playerY = 0; state.vy = 0; state.grounded = true; sfx.land();
+            state.playerY = 0; state.vy = 0; state.grounded = true;
+            sfx.land(state.fastDropping, state.sneakersTimer > 0);
+            state.fastDropping = false;
             state.squashX = 1.24; state.squashY = 0.78;
             var lp = project(state.playerX, 0);
             spawnRipple(lp.x, lp.y + 4, state.sneakersTimer > 0 ? 86 : 64, state.sneakersTimer > 0 ? '#4ade80' : activeTheme.archEdge);
@@ -2150,10 +2757,14 @@
 
         var pBase = project(state.playerX, 0);
 
-        // Update 90° Turns (Generous Buffer + Live Banner Urgency Bar)
+        // Update 90° Turns + Stereo Turn Audio Cue
         var upcomingTurn = null;
         for (var ti = state.turns.length - 1; ti >= 0; ti--) {
           var tr = state.turns[ti]; tr.z -= dz;
+          if (!tr.turned && !tr.cued && tr.z <= 56 && tr.z > 0) {
+            tr.cued = true;
+            sfx.turnCue(tr.dir);
+          }
           if (!tr.turned && tr.queued && tr.z <= 19) executeTurn(tr);
           if (!tr.turned && tr.z > -1.5 && tr.z <= 65 && (!upcomingTurn || tr.z < upcomingTurn.z)) upcomingTurn = tr;
           if (!tr.turned && tr.z < -2.6) {
@@ -2161,11 +2772,11 @@
               executeTurn(tr);
             } else if (state.hoverboardTimer > 0 || state.hasShield) {
               tr.turned = true; state.turnSweepTimer = 0.38; state.turnSweepDir = tr.dir;
-              absorbCollisionWithSave(project(0, 0), pBase, activeTheme.monoEdge, 'Saved at the 90° corner!');
+              absorbCollisionWithSave(project(0, 0), pBase, activeTheme.monoEdge, 'Saved at the 90° corner!', tr.dir);
             } else {
               var wp = project(0, 0);
               spawnGlassShatter(wp.x, wp.y - 84, W * 0.7, 170, activeTheme.monoEdge, '#ffffff', 40, pBase.y, 1.4);
-              triggerGameOver('Missed 90° Turn (' + (tr.dir < 0 ? 'Left' : 'Right') + ')'); return;
+              triggerGameOver('Missed 90° Turn (' + (tr.dir < 0 ? 'Left' : 'Right') + ')', tr.dir); return;
             }
           }
           if (tr.z < -8) state.turns.splice(ti, 1);
@@ -2180,8 +2791,7 @@
             ? ('✓ TURN ' + (upcomingTurn.dir < 0 ? 'LEFT' : 'RIGHT') + ' LOCKED')
             : (upcomingTurn.dir < 0 ? '◀ TURN LEFT ◀' : '▶ TURN RIGHT ▶');
           turnBannerSubEl.textContent = isLocked ? 'SWEEPING AT CORNER' : 'SWIPE, PRESS KEY, OR TAP';
-          var urgPct = Math.max(0, Math.min(100, (upcomingTurn.z / 65) * 100));
-          turnUrgencyEl.style.width = urgPct.toFixed(1) + '%';
+          turnUrgencyEl.style.width = Math.max(0, Math.min(100, (upcomingTurn.z / 65) * 100)).toFixed(1) + '%';
         } else {
           turnBannerEl.classList.remove('show', 'queued');
         }
@@ -2199,14 +2809,14 @@
               c.taken = true; var cp = project(c.lane, Math.max(0, c.z));
               if (c.type === 'orb') {
                 state.orbs++; state.score += 10 * state.mult; state.sattva = Math.min(100, state.sattva + 1.1);
-                sfx.orb(); spawnGlassShatter(cp.x, cp.y - 30, 20, 20, activeTheme.orb, '#ffffff', 5, pBase.y, 0.58);
+                sfx.orb(c.lane); spawnGlassShatter(cp.x, cp.y - 30, 20, 20, activeTheme.orb, '#ffffff', 5, pBase.y, 0.58);
               } else activatePowerUp(c.type, cp);
             }
           }
           if (c.taken || c.z < -4) state.collectibles.splice(ci, 1);
         }
 
-        // Obstacles & Glass Gates
+        // Obstacles, Pass-By Whooshes & Glass Gates
         for (var oi = state.obstacles.length - 1; oi >= 0; oi--) {
           var o = state.obstacles[oi]; o.z -= dz;
           if (o.type === 'gate_good' || o.type === 'gate_bad') {
@@ -2218,14 +2828,18 @@
               spawnRipple(gp.x, gp.y + 4, 126, gCol);
               state.hitStopTimer = 0.036; state.camZoom = isGood ? 1.045 : 0.972;
               state.shake = isGood ? 7 : 11; state.flashColor = gCol; state.flashAlpha = isGood ? 0.24 : 0.3;
-              sfx.glassShatter(isGood);
+              sfx.glassShatter(isGood, o.lane);
               if (isGood) { state.runGatesGood++; saveData.totalGatesGood++; state.sattva = Math.min(100, state.sattva + 22); state.score += 150 * state.mult; showMantra(o.msg, 'good'); }
               else { state.sattva = Math.max(8, state.sattva - 18); showMantra(o.msg, 'warn'); }
               evaluateAchievements(false);
             }
           } else if (!o.shattered) {
             if (!o.nearMissed && o.type === 'monolith' && o.z < 1.2 && o.z > -1.0 && Math.abs(Math.abs(o.lane - state.playerX) - 1) < 0.36 && state.jetpackTimer <= 0) {
-              o.nearMissed = true; state.score += 15 * state.mult; saveData.totalNearMiss++; sfx.nearMiss();
+              o.nearMissed = true; state.score += 15 * state.mult; saveData.totalNearMiss++; sfx.nearMiss(o.lane);
+            }
+            if (!o.passedBy && o.z <= 1.2 && o.z > -1.6 && state.jetpackTimer <= 0) {
+              o.passedBy = true;
+              sfx.passBy(o.lane - state.playerX * 0.4, o.type);
             }
             if (state.invulnTimer <= 0 && state.jetpackTimer <= 0 && o.z < 1.85 && o.z > -0.95 && Math.abs(o.lane - state.playerX) < 0.42) {
               var hit = false, reason = 'Moha Crystal Struck';
@@ -2235,11 +2849,11 @@
               if (hit) {
                 var op = project(o.lane, Math.max(0, o.z)); o.shattered = true; saveData.totalShatters++;
                 var oCol = o.type === 'monolith' ? activeTheme.monoEdge : (o.type === 'low' ? activeTheme.lowFill[1] : activeTheme.highEdge);
-                if (state.hoverboardTimer > 0 || state.hasShield) absorbCollisionWithSave(op, pBase, oCol);
+                if (state.hoverboardTimer > 0 || state.hasShield) absorbCollisionWithSave(op, pBase, oCol, null, o.lane);
                 else {
                   state.shake = 16; state.camZoom = 1.055; state.flashColor = activeTheme.badGlass; state.flashAlpha = 0.44;
                   spawnGlassShatter(op.x, op.y - 74 * op.scale, op.laneW, 142 * op.scale, oCol, '#ffffff', 42, pBase.y, 1.4);
-                  triggerGameOver(reason); return;
+                  triggerGameOver(reason, o.lane); return;
                 }
               }
             }
@@ -2253,7 +2867,7 @@
       }
 
       // ============================================================
-      // 15. RENDERER (OVERSCAN SWEEP, AURORA RIBBONS, TRACTOR BEAMS, BIGGER ASSETS)
+      // 16. RENDERER
       // ============================================================
       function lerp(a, b, t) { return a + (b - a) * t; }
       function lerpRgbArr(c1, c2, t) { return [Math.round(lerp(c1[0], c2[0], t)), Math.round(lerp(c1[1], c2[1], t)), Math.round(lerp(c1[2], c2[2], t))]; }
@@ -2265,24 +2879,19 @@
         var midC = lerpRgbArr(activeTheme.skyLow[1], activeTheme.skyHigh[1], sT);
         var horC = lerpRgbArr(activeTheme.skyLow[2], activeTheme.skyHigh[2], sT);
 
-        // Overscan fill prevents any edge gaps during 90° camera sweeps
         var skyGrad = ctx.createLinearGradient(0, -H * 0.3, 0, horizonY + 40);
         skyGrad.addColorStop(0, rgbStr(topC)); skyGrad.addColorStop(0.56, rgbStr(midC)); skyGrad.addColorStop(1, rgbStr(horC));
         ctx.fillStyle = skyGrad; ctx.fillRect(-W, -H, W * 3, horizonY + H + 40);
 
-        // Subtle shimmering aurora ribbons across upper sky
         ctx.save();
         for (var au = 0; au < 2; au++) {
           ctx.beginPath();
           var baseY = horizonY * (0.28 + au * 0.24);
           ctx.moveTo(-W * 0.5, baseY);
-          for (var ax = -W * 0.5; ax <= W * 1.5; ax += 48) {
-            ctx.lineTo(ax, baseY + Math.sin(ax * 0.008 + tNow * (0.7 + au * 0.25) + au) * 22);
-          }
+          for (var ax = -W * 0.5; ax <= W * 1.5; ax += 48) ctx.lineTo(ax, baseY + Math.sin(ax * 0.008 + tNow * (0.7 + au * 0.25) + au) * 22);
           ctx.lineTo(W * 1.5, baseY + 46); ctx.lineTo(-W * 0.5, baseY + 46); ctx.closePath();
           ctx.fillStyle = au === 0 ? activeTheme.accent2 : activeTheme.accent;
-          ctx.globalAlpha = activeTheme.isLight ? 0.08 : 0.065;
-          ctx.fill();
+          ctx.globalAlpha = activeTheme.isLight ? 0.08 : 0.065; ctx.fill();
         }
         ctx.restore();
 
@@ -2293,7 +2902,6 @@
           ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Volumetric sun shafts
         var cx = W * 0.5, cy = horizonY + 2;
         ctx.save();
         for (var r = 0; r < 6; r++) {
@@ -2307,7 +2915,6 @@
         }
         ctx.restore();
 
-        // Double counter-rotating crystalline Sudarshana Mandala
         var sunR = Math.min(W, H) * 0.24;
         var halo = ctx.createRadialGradient(cx, cy, sunR * 0.08, cx, cy, sunR * 1.7);
         halo.addColorStop(0, activeTheme.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(255,250,220,0.56)');
@@ -2402,32 +3009,20 @@
         ctx.fillStyle = mist; ctx.fillRect(-W, horizonY - mistH * 0.35, W * 3, mistH * 1.2);
       }
 
-      // BIGGER, CRYSTAL-CLEAR 90° TURN JUNCTION
       function drawTurnJunction(tr) {
         if (tr.z > Z_MAX || tr.z < -4) return;
-        var pFront = project(0, tr.z);
-        var pBack = project(0, Math.min(Z_MAX, tr.z + 12));
-        var fogA = Math.max(0.18, Math.min(1, (1 - tr.z / Z_MAX) * 1.32));
-        var s = pBack.scale;
+        var pFront = project(0, tr.z), pBack = project(0, Math.min(Z_MAX, tr.z + 12));
+        var fogA = Math.max(0.18, Math.min(1, (1 - tr.z / Z_MAX) * 1.32)), s = pBack.scale;
         var isLocked = Boolean(tr.queued || tr.turned);
 
         ctx.save(); ctx.globalAlpha = fogA;
-
-        // Wide branching side glass road
         var sideOuterX = tr.dir < 0 ? -W * 0.8 : W * 1.8;
         ctx.fillStyle = activeTheme.roadTop;
-        ctx.beginPath();
-        ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y);
-        ctx.lineTo(sideOuterX, pFront.y); ctx.lineTo(sideOuterX, pBack.y);
-        ctx.lineTo(pBack.x + tr.dir * pBack.halfW, pBack.y);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y); ctx.lineTo(sideOuterX, pFront.y); ctx.lineTo(sideOuterX, pBack.y); ctx.lineTo(pBack.x + tr.dir * pBack.halfW, pBack.y); ctx.closePath(); ctx.fill();
 
-        // Glowing turn kerb borders + guide arrows painted on floor
         ctx.strokeStyle = isLocked ? '#34d399' : activeTheme.kerb; ctx.lineWidth = Math.max(1.8, 3.8 * s);
-        ctx.beginPath(); ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y); ctx.lineTo(sideOuterX, pFront.y);
-        ctx.moveTo(pBack.x + tr.dir * pBack.halfW, pBack.y); ctx.lineTo(sideOuterX, pBack.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pFront.x + tr.dir * pFront.halfW, pFront.y); ctx.lineTo(sideOuterX, pFront.y); ctx.moveTo(pBack.x + tr.dir * pBack.halfW, pBack.y); ctx.lineTo(sideOuterX, pBack.y); ctx.stroke();
 
-        // Giant crystalline rear end-wall
         var wallH = 220 * s, wx = pBack.x - pBack.halfW * 1.08, ww = pBack.halfW * 2.16, wy = pBack.y - wallH;
         var wg = ctx.createLinearGradient(wx, wy, wx + ww, pBack.y);
         wg.addColorStop(0, activeTheme.monoFill[0]); wg.addColorStop(0.5, activeTheme.monoFill[1]); wg.addColorStop(1, activeTheme.monoFill[2]);
@@ -2440,17 +3035,13 @@
           ctx.fillStyle = 'rgba(6, 10, 18, 0.78)';
           drawRoundRect(ctx, pBack.x - ww * 0.44, wy + wallH * 0.3, ww * 0.88, 62 * s, 11 * s); ctx.fill();
           ctx.strokeStyle = isLocked ? '#34d399' : activeTheme.accent; ctx.lineWidth = Math.max(1.2, 2.4 * s); ctx.stroke();
-
           ctx.fillStyle = isLocked ? '#6ee7b7' : activeTheme.accent;
-          ctx.font = '900 ' + Math.max(10, Math.round(21 * s)) + 'px sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          var shift = isLocked ? 0 : tr.dir * Math.sin(tNow) * 6 * s;
-          ctx.fillText(arrowStr, pBack.x + shift, wy + wallH * 0.3 + 31 * s);
+          ctx.font = '900 ' + Math.max(10, Math.round(21 * s)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(arrowStr, pBack.x + (isLocked ? 0 : tr.dir * Math.sin(tNow) * 6 * s), wy + wallH * 0.3 + 31 * s);
         }
         ctx.restore();
       }
 
-      // BIGGER, HIGH-DETAIL OBSTACLES
       function drawObstacle(o, asReflection) {
         if (o.shattered || o.z > Z_MAX || o.z < -3.5) return;
         var p = project(o.lane, o.z), s = p.scale, tNow = performance.now() * 0.001;
@@ -2502,7 +3093,6 @@
           ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = Math.max(1.1, 2.2 * s); ctx.stroke();
           ctx.fillStyle = activeTheme.lowFill[2]; drawRoundRect(ctx, p.x - bw * 0.52, p.y - 18 * s, bw * 1.04, 18 * s, 4 * s); ctx.fill();
           ctx.fillStyle = '#fde047'; for (var hc = -2; hc <= 2; hc++) ctx.fillRect(p.x + hc * bw * 0.19 - bw * 0.05, p.y - 13 * s, bw * 0.1, 7 * s);
-
           if (!asReflection && s > 0.22) {
             var bounce = Math.sin(tNow * 7 + o.z) * 4.5 * s;
             ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(1.3, 3.0 * s);
@@ -2558,14 +3148,11 @@
         ctx.restore();
       }
 
-      // BIGGER COLLECTIBLES + MAGNET TRACTOR BEAMS
       function drawCollectible(c, asReflection) {
         if (c.taken || c.z > Z_MAX || c.z < -3) return;
         var p = project(c.lane, c.z), s = p.scale, tNow = performance.now() * 0.001;
-        var bob = Math.sin(tNow * 6 + c.z) * 6 * s;
-        var cy = p.y - c.y * 68 * s + bob;
+        var bob = Math.sin(tNow * 6 + c.z) * 6 * s, cy = p.y - c.y * 68 * s + bob;
 
-        // Tractor beam line pulling magnetized orbs toward runner
         if (!asReflection && c.type === 'orb' && (state.magnetTimer > 0 || state.jetpackTimer > 0) && c.z < 30 && c.z > 0) {
           var pl = project(state.playerX, 0);
           ctx.save(); ctx.strokeStyle = state.jetpackTimer > 0 ? '#38bdf8' : '#2dd4bf'; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.6;
@@ -2574,7 +3161,6 @@
 
         ctx.save();
         if (asReflection) { ctx.translate(p.x, p.y); ctx.scale(1, -0.45); ctx.translate(-p.x, -p.y); ctx.globalAlpha = 0.22; }
-
         if (c.type === 'orb') {
           var r = Math.max(4, 15.5 * s);
           ctx.fillStyle = activeTheme.orb; ctx.globalAlpha *= 0.3; ctx.beginPath(); ctx.arc(p.x, cy, r * 1.85, 0, Math.PI * 2); ctx.fill();
@@ -2582,15 +3168,12 @@
           ctx.beginPath(); ctx.moveTo(p.x, cy - r * 1.2); ctx.lineTo(p.x + r * 0.86, cy); ctx.lineTo(p.x, cy + r * 1.2); ctx.lineTo(p.x - r * 0.86, cy); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(p.x, cy - r * 1.2); ctx.lineTo(p.x + r * 0.86, cy); ctx.lineTo(p.x, cy - r * 0.05); ctx.closePath(); ctx.fill();
         } else {
-          var meta = POWER_META[c.type] || POWER_META.magnet;
-          var pr = Math.max(8, 26 * s);
+          var meta = POWER_META[c.type] || POWER_META.magnet, pr = Math.max(8, 26 * s);
           ctx.strokeStyle = meta.color; ctx.lineWidth = Math.max(1.6, 3.0 * s);
           ctx.beginPath(); ctx.arc(p.x, cy, pr * 1.15, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = 'rgba(10, 14, 24, 0.78)'; ctx.fill();
-
           if (c.type === 'jetpack') {
-            var flap = Math.sin(tNow * 10) * 0.22;
-            ctx.fillStyle = '#38bdf8';
+            var flap = Math.sin(tNow * 10) * 0.22; ctx.fillStyle = '#38bdf8';
             ctx.beginPath(); ctx.ellipse(p.x - pr * 0.45, cy, pr * 0.56, pr * 0.25, -0.4 + flap, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.ellipse(p.x + pr * 0.45, cy, pr * 0.56, pr * 0.25, 0.4 - flap, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(p.x, cy, pr * 0.28, 0, Math.PI * 2); ctx.fill();
@@ -2613,7 +3196,6 @@
         ctx.restore();
       }
 
-      // BIGGER PLAYER (~1.18×) + SQUASH & STRETCH + POWER-UP VISUALS
       function drawPlayer(asReflection) {
         var p = project(state.playerX, 0), liftPx = state.playerY * 72;
         var sliding = state.slideTimer > 0 && state.grounded && state.jetpackTimer <= 0, t = performance.now() * 0.001;
@@ -2625,9 +3207,7 @@
         else { var shScale = Math.max(0.24, 1 - state.playerY * 0.34); ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 30 * shScale, 9 * shScale, 0, 0, Math.PI * 2); ctx.fill(); }
 
         var py = p.y - liftPx - runBob, tilt = (state.targetLane - state.playerX) * 0.26;
-        ctx.translate(p.x, py);
-        ctx.rotate(tilt);
-        ctx.scale(1.18 * state.squashX, 1.18 * state.squashY);
+        ctx.translate(p.x, py); ctx.rotate(tilt); ctx.scale(1.18 * state.squashX, 1.18 * state.squashY);
 
         if (state.hasShield && !asReflection) {
           var shR = sliding ? 38 : 50, shY = sliding ? -20 : -40;
@@ -2646,8 +3226,7 @@
           var flap = Math.sin(t * 16) * 0.34;
           [-1, 1].forEach(function (side) {
             ctx.save(); ctx.translate(side * 12, -44); ctx.rotate(side * (-0.35 + flap));
-            var wg = ctx.createLinearGradient(0, 0, side * 48, -12);
-            wg.addColorStop(0, '#fde047'); wg.addColorStop(1, '#38bdf8');
+            var wg = ctx.createLinearGradient(0, 0, side * 48, -12); wg.addColorStop(0, '#fde047'); wg.addColorStop(1, '#38bdf8');
             ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(side * 25, -23, side * 50, -6); ctx.quadraticCurveTo(side * 26, 8, 0, 10); ctx.closePath(); ctx.fill(); ctx.restore();
           });
         }
@@ -2655,8 +3234,7 @@
           var hbY = sliding ? -2 : 2;
           ctx.fillStyle = 'rgba(251, 146, 60, 0.34)'; ctx.beginPath(); ctx.ellipse(0, hbY + 5, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
           var bg = ctx.createLinearGradient(-32, hbY, 32, hbY); bg.addColorStop(0, '#ea580c'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(1, '#ea580c');
-          ctx.fillStyle = bg; drawRoundRect(ctx, -32, hbY - 5, 64, 10, 5); ctx.fill();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = bg; drawRoundRect(ctx, -32, hbY - 5, 64, 10, 5); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
         }
 
         var sway = Math.sin(t * 14) * 9;
@@ -2708,7 +3286,6 @@
           ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot); ctx.scale(flipX, 1);
           ctx.globalAlpha = a * 0.84; ctx.fillStyle = sh.fill;
           ctx.beginPath(); ctx.moveTo(sh.pts[0].x, sh.pts[0].y); for (var p = 1; p < sh.pts.length; p++) ctx.lineTo(sh.pts[p].x, sh.pts[p].y); ctx.closePath(); ctx.fill();
-          // Bright diagonal specular glint on tumbling glass shard
           ctx.globalAlpha = Math.min(1, a * 0.7); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.moveTo(sh.pts[0].x * 0.5, sh.pts[0].y * 0.5); ctx.lineTo(sh.pts[1].x * 0.5, sh.pts[1].y * 0.5); ctx.stroke();
           ctx.globalAlpha = Math.min(1, a * 1.15); ctx.strokeStyle = sh.edge; ctx.lineWidth = 1.4; ctx.stroke();
@@ -2739,15 +3316,11 @@
         var totalScale = state.camZoom, totalRot = 0, panX = 0;
         if (state.turnSweepTimer > 0) {
           var sw = Math.sin((state.turnSweepTimer / 0.38) * Math.PI);
-          totalScale *= (1.22 + sw * 0.14);
-          totalRot = state.turnSweepDir * sw * 0.15;
-          panX = -state.turnSweepDir * sw * W * 0.2;
+          totalScale *= (1.22 + sw * 0.14); totalRot = state.turnSweepDir * sw * 0.15; panX = -state.turnSweepDir * sw * W * 0.2;
         } else if (Math.abs(state.camRoll) > 0.001) {
-          totalScale *= 1.05;
-          totalRot = state.camRoll;
+          totalScale *= 1.05; totalRot = state.camRoll;
         }
-        ctx.translate(W * 0.5, H * 0.5);
-        ctx.scale(totalScale, totalScale);
+        ctx.translate(W * 0.5, H * 0.5); ctx.scale(totalScale, totalScale);
         if (totalRot) ctx.rotate(totalRot);
         ctx.translate(-W * 0.5 + panX, -H * 0.5);
         if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
@@ -2773,8 +3346,7 @@
         var behind = [], front = [];
         state.obstacles.forEach(function (o) { (o.z > 0.3 ? behind : front).push({ k: 'o', z: o.z, obj: o }); });
         state.collectibles.forEach(function (c) { (c.z > 0.3 ? behind : front).push({ k: 'c', z: c.z, obj: c }); });
-        behind.sort(function (a, b) { return b.z - a.z; });
-        front.sort(function (a, b) { return b.z - a.z; });
+        behind.sort(function (a, b) { return b.z - a.z; }); front.sort(function (a, b) { return b.z - a.z; });
 
         behind.forEach(function (it) { if (it.k === 'o') drawObstacle(it.obj, false); else drawCollectible(it.obj, false); });
         drawPlayer(false);
@@ -2797,35 +3369,28 @@
       }
 
       // ============================================================
-      // 16. 9:16 CRYSTALLINE SHARE CARD EXPORT (SUAESTHETIC)
+      // 17. 9:16 CRYSTALLINE SHARE CARD EXPORT (SUAESTHETIC)
       // ============================================================
       function exportShareCard(tObj) {
         var t = tObj || state.lastTeaching || TEACHINGS[0];
         var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
         var g = c.getContext('2d');
         var bg = g.createLinearGradient(0, 0, 0, 1920);
-        bg.addColorStop(0, activeTheme.isLight ? '#e8f1fb' : rgbStr(activeTheme.skyHigh[1]));
-        bg.addColorStop(1, activeTheme.bg);
+        bg.addColorStop(0, activeTheme.isLight ? '#e8f1fb' : rgbStr(activeTheme.skyHigh[1])); bg.addColorStop(1, activeTheme.bg);
         g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
 
         g.strokeStyle = activeTheme.accent; g.globalAlpha = 0.45; g.lineWidth = 4;
         drawRoundRect(g, 58, 68, 964, 1784, 48); g.stroke(); g.globalAlpha = 1;
 
         g.textAlign = 'center';
-        g.fillStyle = activeTheme.accent2; g.font = '800 30px sans-serif';
-        g.fillText('SUAESTHETIC  ·  ' + activeTheme.name.toUpperCase(), 540, 180);
-        g.fillStyle = activeTheme.accent; g.font = '900 116px sans-serif';
-        g.fillText('RATHA', 540, 320);
-        g.fillStyle = activeTheme.isLight ? '#334155' : '#cbd5e1'; g.font = '700 34px sans-serif';
-        g.fillText('Chapter ' + t.ch + ' · ' + t.sanskrit, 540, 392);
+        g.fillStyle = activeTheme.accent2; g.font = '800 30px sans-serif'; g.fillText('SUAESTHETIC  ·  ' + activeTheme.name.toUpperCase(), 540, 180);
+        g.fillStyle = activeTheme.accent; g.font = '900 116px sans-serif'; g.fillText('RATHA', 540, 320);
+        g.fillStyle = activeTheme.isLight ? '#334155' : '#cbd5e1'; g.font = '700 34px sans-serif'; g.fillText('Chapter ' + t.ch + ' · ' + t.sanskrit, 540, 392);
 
-        g.fillStyle = activeTheme.isLight ? '#0f172a' : '#ffffff'; g.font = '800 92px sans-serif';
-        g.fillText(Math.floor(state.score).toLocaleString(), 540, 565);
-        g.fillStyle = activeTheme.isLight ? '#475569' : '#94a3b8'; g.font = '700 28px sans-serif';
-        g.fillText('SCORE  ·  ' + saveData.totalRuns + ' RUNS  ·  ' + saveData.achIds.length + '/50 TROPHIES', 540, 622);
+        g.fillStyle = activeTheme.isLight ? '#0f172a' : '#ffffff'; g.font = '800 92px sans-serif'; g.fillText(Math.floor(state.score).toLocaleString(), 540, 565);
+        g.fillStyle = activeTheme.isLight ? '#475569' : '#94a3b8'; g.font = '700 28px sans-serif'; g.fillText('SCORE  ·  ' + saveData.totalRuns + ' RUNS  ·  ' + saveData.achIds.length + '/50 TROPHIES', 540, 622);
 
-        g.fillStyle = activeTheme.accent; g.font = '800 42px sans-serif';
-        g.fillText(t.theme.toUpperCase(), 540, 770);
+        g.fillStyle = activeTheme.accent; g.font = '800 42px sans-serif'; g.fillText(t.theme.toUpperCase(), 540, 770);
 
         function wrapText(text, yStart, lineH, maxW, color, font) {
           g.fillStyle = color; g.font = font;
@@ -2846,8 +3411,7 @@
         var ny3 = wrapText('Real Life: ' + t.realLife, ny2 + 84, 40, 820, activeTheme.isLight ? '#334155' : '#cbd5e1', '500 26px sans-serif');
         wrapText('Today: ' + t.steps[0], ny3 + 42, 40, 820, activeTheme.accent2, '700 26px sans-serif');
 
-        g.fillStyle = activeTheme.accent; g.globalAlpha = 0.55; g.font = '800 28px sans-serif';
-        g.fillText('SUAESTHETIC', 540, 1795);
+        g.fillStyle = activeTheme.accent; g.globalAlpha = 0.55; g.font = '800 28px sans-serif'; g.fillText('SUAESTHETIC', 540, 1795);
 
         var a = document.createElement('a');
         a.download = 'ratha_ch' + t.ch + '_' + activeTheme.id + '.jpg';
@@ -2855,7 +3419,10 @@
         showMantra('9:16 Card Saved — Ch. ' + t.ch, 'good');
       }
 
-      document.addEventListener('visibilitychange', function () { if (document.hidden && state.mode === 'play') pauseGame(); });
+      document.addEventListener('visibilitychange', function () {
+        audioEngine.suspendIfHidden(document.hidden);
+        if (document.hidden && state.mode === 'play') pauseGame();
+      });
 
       var lastTs = performance.now();
       function loop(ts) {
@@ -2869,6 +3436,7 @@
       applyTheme(saveData.themeId, false);
       renderThemeGrid();
       refreshMenuStats();
+      syncAudioMixerUI();
 
       if (safeGetItem(TUT_KEY) !== '1') openTutorial('menu');
       else showOverlay('startOverlay');
